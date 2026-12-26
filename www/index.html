@@ -17,17 +17,18 @@
   main{max-width:520px;margin:0 auto;padding:12px;}
   .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(7,26,31,.05);}
   .card h3{margin:0 0 10px;font-size:15px;color:var(--dark);display:flex;align-items:center;gap:7px;}
-  .btn{border:none;border-radius:12px;padding:11px 14px;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .08s;}
+  .btn{border:none;border-radius:12px;padding:11px 14px;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .08s;}
   .btn:active{transform:scale(.97);}
-  .btn:disabled{opacity:.65;cursor:not-allowed;}
+  .btn:disabled{opacity:.6;cursor:not-allowed;}
   .btn-primary{background:var(--accent);color:var(--dark);width:100%;}
   .btn-gold{background:var(--gold);color:var(--dark);width:100%;}
+  .btn-dark{background:var(--dark);color:#fff;}
   .btn-soft{background:#E6F6F4;color:var(--teal);border:1px solid var(--accent);}
   .btn-sm{padding:8px 10px;font-size:12px;border-radius:10px;}
   .preview{margin-top:10px;border-radius:12px;overflow:hidden;background:var(--dark);text-align:center;}
   .preview video,.preview img{width:100%;max-height:240px;object-fit:contain;display:block;margin:0 auto;}
   .meta{padding:8px 10px;color:#CBE8E5;font-size:12px;display:flex;justify-content:space-between;align-items:center;}
-  textarea,input[type="text"],input[type="password"]{width:100%;border:1px solid var(--border);border-radius:12px;padding:11px;font-size:14px;font-family:inherit;color:var(--text);background:#FBFEFD;resize:vertical;}
+  textarea,input[type="text"],input[type="url"],input[type="password"]{width:100%;border:1px solid var(--border);border-radius:12px;padding:10px;font-size:13px;font-family:inherit;color:var(--text);background:#FBFEFD;resize:vertical;}
   textarea:focus,input:focus{outline:none;border-color:var(--accent);}
   .presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
   .chip{border:1px solid var(--border);background:#F2FAF9;color:var(--teal);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;}
@@ -39,10 +40,13 @@
   .plat svg{width:18px;height:18px;flex-shrink:0;}
   .tailored{border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:9px;background:#F9FEFD;}
   .tailored-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;font-weight:800;color:var(--teal);}
-  .row-actions{display:flex;gap:6px;margin-top:7px;}
-  .row-actions .btn{flex:1;}
+  .row-actions{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;}
+  .row-actions .btn{flex:1;min-width:110px;}
   .done-badge{background:#DCFCE7;color:#166534;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;}
   .ai-badge{background:#FEF3C7;color:#92400E;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;margin-inline-start:auto;}
+  .err-box{background:#FEF2F2;border:1px solid #EF4444;color:#991B1B;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700;margin-top:8px;line-height:1.45;}
+  .ok-box{background:#ECFDF5;border:1px solid #10B981;color:#065F46;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700;margin-top:8px;}
+  .idea-chip{display:block;width:100%;text-align:start;background:#F2FAF9;border:1px solid var(--accent);color:var(--teal);padding:8px 10px;border-radius:10px;margin-top:6px;font-size:12px;font-weight:700;cursor:pointer;}
   nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px;z-index:20;}
   nav button{background:none;border:none;color:var(--muted);font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px;border-radius:12px;cursor:pointer;}
   nav button.active{background:var(--teal);color:#fff;}
@@ -51,6 +55,7 @@
   .hist-item{border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;background:#FBFEFD;}
   .hist-item small{color:var(--muted);font-size:11px;}
   .hint{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.5;}
+  label.fld{display:block;font-size:12px;font-weight:800;color:var(--teal);margin:8px 0 4px;}
 </style>
 </head>
 <body>
@@ -76,7 +81,7 @@
 
     <div class="card">
       <h3>
-        <span data-i="captionTitle">2. اكتب فكرة الإعلان</span>
+        <span data-i="captionTitle">2. العلامة وفكرة الإعلان</span>
         <span class="ai-badge" id="aiStatusBadge">AI</span>
       </h3>
       <div class="presets" id="presets">
@@ -89,9 +94,13 @@
         <button class="chip tone" data-tone="pro" data-i="tonePro">احترافي</button>
         <button class="chip tone" data-tone="friendly" data-i="toneFriendly">بسيط وودي</button>
       </div>
-      <textarea id="masterCaption" rows="4" placeholder="مثال: عايز أكتب إعلان عن خدمة التنظيف الجديدة في CITY GO الغردقة للمنازل والفلل..."></textarea>
-      <button class="btn btn-gold" style="margin-top:9px" id="genBtn" data-i="genBtn">توليد الإعلان بالـ AI لكل منصة ✨</button>
-      <p class="hint" id="aiHint"></p>
+      <textarea id="masterCaption" rows="3" placeholder="اكتب فكرة الإعلان (أو اضغط اقتراح أفكار)..."></textarea>
+      <div class="row-actions">
+        <button class="btn btn-soft" id="ideasBtn" data-i="ideasBtn">💡 اقترح أفكار إعلانات</button>
+        <button class="btn btn-gold" id="genBtn" data-i="genBtn">✨ اكتب الإعلان بالـ AI</button>
+      </div>
+      <div id="aiFeedback"></div>
+      <div id="ideasBox"></div>
     </div>
 
     <div class="card">
@@ -100,9 +109,7 @@
     </div>
 
     <div class="card hide" id="queueCard">
-      <h3 data-i="readyTitle">4. جاهز للنشر المباشر</h3>
-      <p class="hint" style="margin:0 0 8px" data-i="directNote">هيفتحلك التطبيق مباشرة والفيديو محمّل جواه + النص منسوخ — اضغط لصق ثم نشر!</p>
-      <button class="btn btn-primary" id="nextQueueBtn" data-i="queueBtn">ابدأ النشر بالتتابع</button>
+      <h3 data-i="readyTitle">4. جاهز للنشر</h3>
       <div id="tailoredList"></div>
     </div>
   </section>
@@ -116,17 +123,38 @@
 
   <section id="tabSettings" class="hide">
     <div class="card">
-      <h3 data-i="aiSetTitle">مفتاح Gemini AI (للكتابة التلقائية)</h3>
+      <h3 data-i="aiSetTitle">مفتاح Gemini AI</h3>
       <input type="password" id="geminiKey" placeholder="AIza..." />
-      <p class="hint" data-i="aiKeyHint">المفتاح بيتحفظ على موبايلك فقط في localStorage ومش بيترفع على أي سيرفر.</p>
+      <p class="hint" data-i="aiKeyHint">بيتحفظ على موبايلك فقط. بدونه التطبيق مش هيقدر يبتكر إعلانات حرة بالـ AI.</p>
     </div>
+
     <div class="card">
-      <h3 data-i="setTitle">إعدادات العلامة والهاشتاجات</h3>
-      <label style="font-size:12px;font-weight:700">CITY GO</label>
-      <input type="text" id="tagCitygo" style="margin:5px 0 10px" />
-      <label style="font-size:12px;font-weight:700">FRESHLY</label>
-      <input type="text" id="tagFreshly" style="margin:5px 0 12px" />
-      <button class="btn btn-primary" id="saveSetBtn" data-i="saveBtn">حفظ الإعدادات</button>
+      <h3>روابط صفحات CITY GO</h3>
+      <label class="fld">Facebook Page URL</label>
+      <input type="url" id="url_citygo_facebook" placeholder="https://www.facebook.com/CityGoHurghada" />
+      <label class="fld">Instagram URL</label>
+      <input type="url" id="url_citygo_instagram" placeholder="https://www.instagram.com/CityGoHurghada" />
+      <label class="fld">TikTok URL</label>
+      <input type="url" id="url_citygo_tiktok" placeholder="https://www.tiktok.com/@CityGoHurghada" />
+      <label class="fld">YouTube URL</label>
+      <input type="url" id="url_citygo_youtube" placeholder="https://www.youtube.com/@CityGoHurghada" />
+      <label class="fld">Hashtags</label>
+      <input type="text" id="tagCitygo" />
+    </div>
+
+    <div class="card">
+      <h3>روابط صفحات FRESHLY</h3>
+      <label class="fld">Facebook Page URL</label>
+      <input type="url" id="url_freshly_facebook" placeholder="https://www.facebook.com/..." />
+      <label class="fld">Instagram URL</label>
+      <input type="url" id="url_freshly_instagram" placeholder="https://www.instagram.com/..." />
+      <label class="fld">TikTok URL</label>
+      <input type="url" id="url_freshly_tiktok" placeholder="https://www.tiktok.com/..." />
+      <label class="fld">YouTube URL</label>
+      <input type="url" id="url_freshly_youtube" placeholder="https://www.youtube.com/..." />
+      <label class="fld">Hashtags</label>
+      <input type="text" id="tagFreshly" />
+      <button class="btn btn-primary" style="margin-top:12px" id="saveSetBtn" data-i="saveBtn">حفظ جميع الإعدادات</button>
     </div>
   </section>
 </main>
@@ -158,6 +186,13 @@ const PLATFORMS = [
   {id:'telegram', name:'Telegram', pkg:'org.telegram.messenger', fb:'org.telegram.plus', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>'}
 ];
 
+const CITYGO_KNOWLEDGE = `CITY GO Hurghada (سيتي جو الغردقة) — Super-App. Slogan: "كل اللي تحتاجه... لحد باب بيتك".
+Full services: المطاعم، السوبر ماركت والبقالة، الصيدليات، الخضار والفاكهة، الجزارة والدواجن، المخابز والحلويات، القهوة والمشروبات، الطلب السريع (بالصورة أو بالصوت بدون بحث!)، قسم المفقودات (إبلاغ وبحث عن أي مفقود في الغردقة)، الصيانة المنزلية 24/7 (0653399892)، خدمات التنظيف (منازل، فلل، شقق، مكاتب)، الرحلات السياحية والفنادق والجيم.
+Contact: WhatsApp 01507979090 | Email okamel441@gmail.com | Handle @CityGoHurghada.`;
+
+const FRESHLY_KNOWLEDGE = `FRESHLY Hurghada (فريشلي الغردقة) — Modern drinks & cafe brand.
+Menu categories: Hot Drinks (مشروبات ساخنة)، Iced Coffee (آيس كوفي)، Milkshakes (ميلك شيك)، Fresh Juices (عصائر فريش)، Asian Energy Drinks (مشروبات طاقة آسيوية)، Desserts.`;
+
 let lang = localStorage.getItem('cgp_lang') || 'ar';
 let preset = 'citygo';
 let tone = 'hype';
@@ -171,32 +206,53 @@ const defaultTags = {
   citygo: '#CITY_GO #الغردقة #Hurghada #توصيل_الغردقة @CityGoHurghada',
   freshly: '#FRESHLY #Hurghada #الغردقة #مشروبات_طازجة #Coffee'
 };
+const defaultUrls = {
+  citygo_facebook: 'https://www.facebook.com/CityGoHurghada',
+  citygo_instagram: 'https://www.instagram.com/CityGoHurghada',
+  citygo_tiktok: 'https://www.tiktok.com/@CityGoHurghada',
+  citygo_youtube: '',
+  freshly_facebook: '',
+  freshly_instagram: '',
+  freshly_tiktok: '',
+  freshly_youtube: ''
+};
+
 let tags = JSON.parse(localStorage.getItem('cgp_tags') || JSON.stringify(defaultTags));
-document.getElementById('tagCitygo').value = tags.citygo;
-document.getElementById('tagFreshly').value = tags.freshly;
-document.getElementById('geminiKey').value = localStorage.getItem('cgp_gemini_key') || '';
+let urls = JSON.parse(localStorage.getItem('cgp_urls') || JSON.stringify(defaultUrls));
+
+function loadSettingsUI(){
+  document.getElementById('geminiKey').value = localStorage.getItem('cgp_gemini_key') || '';
+  document.getElementById('tagCitygo').value = tags.citygo || '';
+  document.getElementById('tagFreshly').value = tags.freshly || '';
+  Object.keys(defaultUrls).forEach(k => {
+    const el = document.getElementById('url_' + k);
+    if(el) el.value = urls[k] || '';
+  });
+}
+loadSettingsUI();
 
 const dict = {
-  ar: {mediaTitle:'1. اختر الفيديو أو الصورة',pickBtn:'اختيار من المعرض',captionTitle:'2. اكتب فكرة الإعلان',general:'عام',toneHype:'حماسي ترويجي',tonePro:'احترافي',toneFriendly:'بسيط وودي',genBtn:'توليد الإعلان بالـ AI لكل منصة ✨',generating:'جاري كتابة الإعلان بالـ AI...',platTitle:'3. اختر المنصات',readyTitle:'4. جاهز للنشر المباشر',directNote:'هيفتحلك التطبيق مباشرة والفيديو محمّل جواه + النص منسوخ — اضغط لصق ثم نشر!',queueBtn:'ابدأ النشر بالتتابع',histTitle:'سجل البوستات المحفوظة',aiSetTitle:'مفتاح Gemini AI (للكتابة التلقائية)',aiKeyHint:'المفتاح بيتحفظ على موبايلك فقط في localStorage ومش بيترفع على أي سيرفر.',setTitle:'إعدادات العلامة والهاشتاجات',saveBtn:'حفظ الإعدادات',tabCreate:'إنشاء',tabHistory:'السجل',tabSettings:'الإعدادات',copyShare:'فتح ونشر مباشر',copyOnly:'نسخ فقط',done:'تم',emptyHist:'مفيش بوستات محفوظة لسه.',reuse:'إعادة الاستخدام',copied:'تم نسخ النص — جاري فتح التطبيق...',preparing:'جاري تجهيز الفيديو للتطبيق...',needText:'اكتب فكرة الإعلان الأول',needPlat:'اختار منصة واحدة على الأقل',remove:'حذف',aiReady:'جاهز بـ Gemini AI',aiFallback:'وضع القوالب (أضف مفتاح Gemini في الإعدادات للكتابة الحرة بالـ AI)',aiDone:'تم توليد الإعلان بالـ AI بنجاح ✨',aiErr:'تعذر الاتصال بـ Gemini — تم تجهيز قوالب جاهزة مؤقتاً'},
-  en: {mediaTitle:'1. Choose Video or Image',pickBtn:'Pick from Gallery',captionTitle:'2. Write Ad Idea',general:'General',toneHype:'Promo / Hype',tonePro:'Professional',toneFriendly:'Friendly',genBtn:'Generate Ad with AI for All Platforms ✨',generating:'Writing ad with AI...',platTitle:'3. Select Platforms',readyTitle:'4. Ready for Direct Publish',directNote:'Opens the target app directly with your video loaded & caption copied — just paste and publish!',queueBtn:'Start Sequential Publish',histTitle:'Saved Post History',aiSetTitle:'Gemini AI API Key',aiKeyHint:'Stored locally on your phone only. Never uploaded to any server.',setTitle:'Brand Presets & Hashtags',saveBtn:'Save Settings',tabCreate:'Create',tabHistory:'History',tabSettings:'Settings',copyShare:'Open & Publish',copyOnly:'Copy Only',done:'Done',emptyHist:'No saved posts yet.',reuse:'Reuse',copied:'Caption copied — opening app...',preparing:'Preparing video for app...',needText:'Write your ad idea first',needPlat:'Select at least one platform',remove:'Remove',aiReady:'Gemini AI Ready',aiFallback:'Template Mode (add Gemini key in Settings for full AI copywriting)',aiDone:'Ad generated with AI ✨',aiErr:'Could not reach Gemini — used smart templates instead'}
+  ar: {mediaTitle:'1. اختر الفيديو أو الصورة',pickBtn:'اختيار من المعرض',captionTitle:'2. العلامة وفكرة الإعلان',general:'عام',toneHype:'حماسي ترويجي',tonePro:'احترافي',toneFriendly:'بسيط وودي',ideasBtn:'💡 اقترح أفكار إعلانات',genBtn:'✨ اكتب الإعلان بالـ AI',writing:'جاري الكتابة بالـ AI...',platTitle:'3. اختر المنصات',readyTitle:'4. جاهز للنشر',histTitle:'سجل البوستات المحفوظة',aiSetTitle:'مفتاح Gemini AI',aiKeyHint:'بيتحفظ على موبايلك فقط. بدونه التطبيق مش هيقدر يبتكر إعلانات حرة بالـ AI.',saveBtn:'حفظ جميع الإعدادات',tabCreate:'إنشاء',tabHistory:'السجل',tabSettings:'الإعدادات',copyOnly:'نسخ فقط',openPage:'فتح صفحة',uploadBtn:'رفع الفيديو للنشر',done:'تم',emptyHist:'مفيش بوستات محفوظة لسه.',reuse:'إعادة الاستخدام',copied:'تم نسخ النص للحافظة!',preparing:'جاري تجهيز الفيديو للتطبيق...',needText:'اكتب فكرة الإعلان الأول أو اضغط اقتراح أفكار',needPlat:'اختار منصة واحدة على الأقل',remove:'حذف',noKey:'أضف مفتاح Gemini API في تبويب الإعدادات عشان يكتبلك إعلان إبداعي جديد من الصفر!',noUrl:'أضف رابط الصفحة دي الأول في تبويب الإعدادات'},
+  en: {mediaTitle:'1. Choose Video or Image',pickBtn:'Pick from Gallery',captionTitle:'2. Brand & Ad Idea',general:'General',toneHype:'Promo / Hype',tonePro:'Professional',toneFriendly:'Friendly',ideasBtn:'💡 Suggest Ad Ideas',genBtn:'✨ Write Ad with AI',writing:'Writing with AI...',platTitle:'3. Select Platforms',readyTitle:'4. Ready to Publish',histTitle:'Saved Post History',aiSetTitle:'Gemini AI API Key',aiKeyHint:'Saved on your phone only. Required for creative AI ad copywriting.',saveBtn:'Save All Settings',tabCreate:'Create',tabHistory:'History',tabSettings:'Settings',copyOnly:'Copy Only',openPage:'Open Page',uploadBtn:'Upload Video & Post',done:'Done',emptyHist:'No saved posts yet.',reuse:'Reuse',copied:'Caption copied!',preparing:'Preparing video...',needText:'Write an ad idea or tap Suggest Ideas',needPlat:'Select at least one platform',remove:'Remove',noKey:'Add your Gemini API Key in Settings to generate creative AI ads!',noUrl:'Add this page URL in Settings first'}
 };
 
 function t(k){ return dict[lang][k] || k; }
 function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.style.display='block'; clearTimeout(window._tt); window._tt=setTimeout(()=>el.style.display='none',2600); }
-
+function setFeedback(type, msg){
+  const box = document.getElementById('aiFeedback');
+  if(!msg){ box.innerHTML=''; return; }
+  box.innerHTML = `<div class="${type==='ok'?'ok-box':'err-box'}">${msg}</div>`;
+}
 function updateAiStatus(){
   const hasKey = !!(localStorage.getItem('cgp_gemini_key') || '').trim();
-  document.getElementById('aiStatusBadge').textContent = hasKey ? 'AI ✓' : 'Template';
-  document.getElementById('aiHint').textContent = hasKey ? t('aiReady') : t('aiFallback');
+  document.getElementById('aiStatusBadge').textContent = hasKey ? 'Gemini AI ✓' : 'No Key';
 }
-
 function applyLang(){
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.getElementById('langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
-  updateAiStatus();
-  renderHistory();
+  updateAiStatus(); renderHistory();
   if(!document.getElementById('queueCard').classList.contains('hide')) renderTailored();
 }
 document.getElementById('langBtn').onclick = () => { lang = lang==='ar'?'en':'ar'; localStorage.setItem('cgp_lang',lang); applyLang(); };
@@ -213,21 +269,17 @@ function renderPlatforms(){
 
 document.querySelectorAll('#presets .chip').forEach(ch => ch.onclick = () => {
   document.querySelectorAll('#presets .chip').forEach(c => c.classList.remove('active'));
-  ch.classList.add('active');
-  preset = ch.dataset.p;
+  ch.classList.add('active'); preset = ch.dataset.p;
+  if(!document.getElementById('queueCard').classList.contains('hide')) renderTailored();
 });
-
 document.querySelectorAll('#tones .chip').forEach(ch => ch.onclick = () => {
   document.querySelectorAll('#tones .chip').forEach(c => c.classList.remove('active'));
-  ch.classList.add('active');
-  tone = ch.dataset.tone;
+  ch.classList.add('active'); tone = ch.dataset.tone;
 });
 
 document.getElementById('mediaInput').onchange = e => {
-  const f = e.target.files[0];
-  if(!f) return;
-  mediaFile = f;
-  cachedMediaKey = null;
+  const f = e.target.files[0]; if(!f) return;
+  mediaFile = f; cachedMediaKey = null;
   const url = URL.createObjectURL(f);
   const mb = (f.size/1024/1024).toFixed(1);
   const box = document.getElementById('previewBox');
@@ -237,74 +289,96 @@ document.getElementById('mediaInput').onchange = e => {
 };
 function clearMedia(){ mediaFile=null; cachedMediaKey=null; document.getElementById('mediaInput').value=''; document.getElementById('previewBox').classList.add('hide'); }
 
-function buildFallback(text){
-  const hash = preset==='citygo' ? tags.citygo : (preset==='freshly' ? tags.freshly : '#Hurghada #Egypt');
-  const cta = preset==='citygo' ? (lang==='ar'?'اطلب الآن عبر CITY GO — واتساب: 01507979090':'Order now on CITY GO — WhatsApp: 01507979090') : '';
-  const hook = lang==='ar' ? (tone==='hype'?'🔥 عرض مميز الآن! ':'✨ ') : (tone==='hype'?'🔥 Special Offer! ':'✨ ');
-  const out = {};
-  if(selected.has('facebook')) out.facebook = `${hook}${text}\n\n${cta?cta+'\n':''}${hash}`;
-  if(selected.has('instagram')) out.instagram = `${hook}${text}\n.\n.\n${cta?cta+'\n':''}${hash} #Reels #Explore #RedSea`;
-  if(selected.has('tiktok')) out.tiktok = `${hook}${text.slice(0,140)}\n${hash} #fyp #viral`;
-  if(selected.has('youtube')) out.youtube = `${text.slice(0,60)} #Shorts\n\n${hook}${text}\n${hash}`;
-  if(selected.has('whatsapp')) out.whatsapp = `${hook}${text}${cta?'\n\n'+cta:''}`;
-  if(selected.has('telegram')) out.telegram = `${hook}${text}\n\n${cta?cta+'\n':''}${hash}`;
-  return out;
-}
-
-async function generateWithAI(idea){
+async function callGeminiJSON(prompt){
   const key = (localStorage.getItem('cgp_gemini_key') || '').trim();
-  if(!key) return null;
-  const brandCtx = preset==='citygo'
-    ? `Brand: CITY GO Hurghada (super-app, slogan: كل اللي تحتاجه لحد باب بيتك, WhatsApp: 01507979090, handle: @CityGoHurghada, default tags: ${tags.citygo}).`
-    : (preset==='freshly' ? `Brand: FRESHLY Hurghada (fresh drinks & cafe, default tags: ${tags.freshly}).` : 'Brand: General / Personal page.');
-  const toneDesc = tone==='hype' ? 'high-energy promotional' : (tone==='pro' ? 'clean professional' : 'warm friendly Egyptian-accessible');
-  const prompt = `You are a social media ad copywriter. Write ready-to-post ads in ${lang==='ar'?'natural Egyptian/modern Arabic':'crisp English'} with a ${toneDesc} tone based on this idea: "${idea}".\n${brandCtx}\nReturn ONLY valid JSON with these exact keys (no markdown fences): {"facebook":"...","instagram":"...","tiktok":"...","youtube":"...","whatsapp":"...","telegram":"..."}.`;
+  if(!key) return {error: t('noKey')};
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 14000);
+  const timer = setTimeout(() => ctrl.abort(), 18000);
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
       method:'POST', headers:{'Content-Type':'application/json'}, signal:ctrl.signal,
-      body: JSON.stringify({ contents:[{parts:[{text:prompt}]}], generationConfig:{responseMimeType:'application/json', temperature:0.7} })
+      body: JSON.stringify({ contents:[{parts:[{text:prompt}]}], generationConfig:{responseMimeType:'application/json', temperature:0.9} })
     });
     clearTimeout(timer);
-    if(!res.ok) return null;
+    if(!res.ok){
+      const txt = await res.text();
+      return {error: `Gemini Error (${res.status}): ${txt.slice(0,120)}`};
+    }
     const data = await res.json();
     const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if(!raw) return null;
-    return JSON.parse(raw.replace(/^```json|```$/g,'').trim());
-  } catch(e){ clearTimeout(timer); return null; }
+    if(!raw) return {error: 'Gemini returned an empty response.'};
+    return {data: JSON.parse(raw.replace(/^```json|```$/g,'').trim())};
+  } catch(e){
+    clearTimeout(timer);
+    return {error: e.name==='AbortError' ? 'انتهت مهلة الاتصال بـ Gemini — جرب تاني' : ('خطأ اتصال: ' + e.message)};
+  }
 }
+
+document.getElementById('ideasBtn').onclick = async () => {
+  const brandInfo = preset==='citygo' ? CITYGO_KNOWLEDGE : (preset==='freshly' ? FRESHLY_KNOWLEDGE : 'General social media page in Hurghada Egypt');
+  const btn = document.getElementById('ideasBtn'); btn.disabled = true;
+  setFeedback('ok', lang==='ar' ? 'جاري ابتكار أفكار إعلانات...' : 'Generating ad ideas...');
+  const r = await callGeminiJSON(`Suggest 4 fresh, creative, high-converting short video/reel ad ideas in ${lang==='ar'?'Egyptian Arabic':'English'} for this brand:\n${brandInfo}\nReturn ONLY valid JSON: {"ideas":["idea 1","idea 2","idea 3","idea 4"]}`);
+  btn.disabled = false;
+  if(r.error){ setFeedback('err', r.error); return; }
+  setFeedback('ok', lang==='ar' ? 'اضغط على أي فكرة عشان تستخدمها فوراً:' : 'Tap any idea to use it:');
+  const box = document.getElementById('ideasBox');
+  box.innerHTML = (r.data.ideas || []).map(i => `<button class="idea-chip">${i}</button>`).join('');
+  box.querySelectorAll('.idea-chip').forEach(b => b.onclick = () => {
+    document.getElementById('masterCaption').value = b.textContent;
+    document.getElementById('genBtn').click();
+  });
+};
 
 document.getElementById('genBtn').onclick = async () => {
   const txt = document.getElementById('masterCaption').value.trim();
   if(!txt) return toast(t('needText'));
   if(!selected.size) return toast(t('needPlat'));
-  const btn = document.getElementById('genBtn');
-  btn.disabled = true; btn.textContent = t('generating');
-  const key = (localStorage.getItem('cgp_gemini_key') || '').trim();
-  let aiRes = key ? await generateWithAI(txt) : null;
-  if(aiRes){ tailored = aiRes; toast(t('aiDone')); }
-  else { tailored = buildFallback(txt); if(key) toast(t('aiErr')); }
+  const brandInfo = preset==='citygo' ? `${CITYGO_KNOWLEDGE}\nDefault hashtags: ${tags.citygo}` : (preset==='freshly' ? `${FRESHLY_KNOWLEDGE}\nDefault hashtags: ${tags.freshly}` : 'General page');
+  const toneDesc = tone==='hype' ? 'energetic, persuasive, scroll-stopping promo copy' : (tone==='pro' ? 'trustworthy, refined professional copy' : 'warm, relatable Egyptian-friendly copy');
+  const prompt = `You are a top Egyptian social media copywriter. Do NOT simply repeat the user's input sentence! Expand it creatively into FULL, persuasive, ready-to-publish ads highlighting the relevant services and benefits clearly with emojis, strong hook, bullet points where helpful, clear CTA, and targeted hashtags.\nUser request/idea: "${txt}"\nBrand knowledge:\n${brandInfo}\nTone: ${toneDesc}\nLanguage: ${lang==='ar'?'Natural Egyptian/modern Arabic':'Crisp English'}\nReturn ONLY valid JSON with exact keys: {"facebook":"...","instagram":"...","tiktok":"...","youtube":"...","whatsapp":"...","telegram":"..."}.`;
+
+  const btn = document.getElementById('genBtn'); btn.disabled = true; btn.textContent = t('writing');
+  setFeedback('', '');
+  const r = await callGeminiJSON(prompt);
   btn.disabled = false; btn.textContent = t('genBtn');
+
+  if(r.error){
+    setFeedback('err', r.error);
+    return;
+  }
+  tailored = r.data;
   doneSet = new Set();
+  setFeedback('ok', lang==='ar' ? 'تم كتابة إعلان إبداعي جديد بالـ Gemini AI ✓' : 'Creative ad written by Gemini AI ✓');
   document.getElementById('queueCard').classList.remove('hide');
   renderTailored();
   saveHistory(txt);
   document.getElementById('queueCard').scrollIntoView({behavior:'smooth'});
 };
 
+function getBrandUrl(platId){
+  if(preset==='general') return '';
+  return (urls[preset + '_' + platId] || '').trim();
+}
+
 function renderTailored(){
+  const brandLabel = preset==='citygo' ? 'CITY GO' : (preset==='freshly' ? 'FRESHLY' : '');
   const list = document.getElementById('tailoredList');
   list.innerHTML = Array.from(selected).map(id => {
     const p = PLATFORMS.find(x=>x.id===id);
     const val = tailored[id] || '';
     const isDone = doneSet.has(id);
+    const pageUrl = getBrandUrl(id);
+    const openBtn = (id!=='whatsapp' && id!=='telegram' && brandLabel)
+      ? `<button class="btn btn-dark btn-sm" onclick="openBrandPage('${id}')">${t('openPage')} ${brandLabel}</button>`
+      : '';
     return `<div class="tailored">
       <div class="tailored-head"><span>${p.name}</span>${isDone?`<span class="done-badge">${t('done')} ✓</span>`:''}</div>
-      <textarea rows="4" data-t="${id}">${val}</textarea>
+      <textarea rows="5" data-t="${id}">${val}</textarea>
       <div class="row-actions">
         <button class="btn btn-soft btn-sm" onclick="copyText('${id}')">${t('copyOnly')}</button>
-        <button class="btn btn-primary btn-sm" onclick="sharePlatform('${id}')">${t('copyShare')}</button>
+        ${openBtn}
+        <button class="btn btn-primary btn-sm" onclick="sharePlatform('${id}')">${t('uploadBtn')}</button>
       </div>
     </div>`;
   }).join('');
@@ -316,49 +390,48 @@ async function copyRaw(str){
   try { await navigator.clipboard.writeText(str); }
   catch(e){ const ta=document.createElement('textarea'); ta.value=str; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
 }
-
 async function copyText(id){ await copyRaw(tailored[id]||''); toast(t('copied')); }
 
+async function openBrandPage(id){
+  const u = getBrandUrl(id);
+  const text = tailored[id] || '';
+  if(!u){ toast(t('noUrl')); switchTab('Settings'); return; }
+  await copyRaw(text);
+  toast(t('copied'));
+  if(window.NativeShare) window.NativeShare.openUrl(u, text);
+  else window.open(u, '_blank');
+}
+
 function arrayBufToBase64(buf){
-  const bytes = new Uint8Array(buf);
-  let bin = '';
+  const bytes = new Uint8Array(buf); let bin = '';
   for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
   return btoa(bin);
 }
-
 async function ensureNativeMediaCached(){
   if(!mediaFile || !window.NativeShare) return false;
   const key = `${mediaFile.name}_${mediaFile.size}_${mediaFile.lastModified}`;
   if(cachedMediaKey === key) return true;
   toast(t('preparing'));
-  const ok = window.NativeShare.startFile(mediaFile.name || 'media.mp4');
-  if(!ok) return false;
+  if(!window.NativeShare.startFile(mediaFile.name || 'media.mp4')) return false;
   const CHUNK = 256 * 1024;
   for(let offset=0; offset<mediaFile.size; offset+=CHUNK){
-    const slice = mediaFile.slice(offset, offset + CHUNK);
-    const buf = await slice.arrayBuffer();
+    const buf = await mediaFile.slice(offset, offset + CHUNK).arrayBuffer();
     if(!window.NativeShare.appendChunk(arrayBufToBase64(buf))) return false;
   }
-  cachedMediaKey = key;
-  return true;
+  cachedMediaKey = key; return true;
 }
 
 async function sharePlatform(id){
   const p = PLATFORMS.find(x=>x.id===id);
   const text = tailored[id] || '';
-  doneSet.add(id);
-  renderTailored();
-
+  doneSet.add(id); renderTailored();
   if(window.NativeShare){
-    let hasFile = false;
-    if(mediaFile){ hasFile = await ensureNativeMediaCached(); }
+    let hasFile = mediaFile ? await ensureNativeMediaCached() : false;
     toast(t('copied'));
     window.NativeShare.share(mediaFile ? (mediaFile.type || '*/*') : 'text/plain', text, p.pkg, p.fb || '', hasFile);
     return;
   }
-
-  await copyRaw(text);
-  toast(t('copied'));
+  await copyRaw(text); toast(t('copied'));
   try {
     if(navigator.share){
       const payload = { text };
@@ -368,19 +441,12 @@ async function sharePlatform(id){
   } catch(e){}
 }
 
-document.getElementById('nextQueueBtn').onclick = () => {
-  const next = Array.from(selected).find(id => !doneSet.has(id));
-  if(!next){ doneSet = new Set(); renderTailored(); return; }
-  sharePlatform(next);
-};
-
 function saveHistory(txt){
   const arr = JSON.parse(localStorage.getItem('cgp_hist') || '[]');
   arr.unshift({txt, preset, plats:Array.from(selected), ts:new Date().toLocaleString()});
   localStorage.setItem('cgp_hist', JSON.stringify(arr.slice(0,25)));
   renderHistory();
 }
-
 function renderHistory(){
   const arr = JSON.parse(localStorage.getItem('cgp_hist') || '[]');
   const box = document.getElementById('historyList');
@@ -391,9 +457,7 @@ function reuse(i){
   const arr = JSON.parse(localStorage.getItem('cgp_hist') || '[]');
   const h = arr[i]; if(!h) return;
   document.getElementById('masterCaption').value = h.txt;
-  selected = new Set(h.plats);
-  renderPlatforms();
-  switchTab('Create');
+  selected = new Set(h.plats); renderPlatforms(); switchTab('Create');
 }
 
 document.getElementById('saveSetBtn').onclick = () => {
@@ -401,6 +465,11 @@ document.getElementById('saveSetBtn').onclick = () => {
   tags.citygo = document.getElementById('tagCitygo').value;
   tags.freshly = document.getElementById('tagFreshly').value;
   localStorage.setItem('cgp_tags', JSON.stringify(tags));
+  Object.keys(defaultUrls).forEach(k => {
+    const el = document.getElementById('url_' + k);
+    if(el) urls[k] = el.value.trim();
+  });
+  localStorage.setItem('cgp_urls', JSON.stringify(urls));
   updateAiStatus();
   toast(t('done'));
 };

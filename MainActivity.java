@@ -42,6 +42,23 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public void openUrl(String url, String text) {
+            runOnUiThread(() -> {
+                try {
+                    if (text != null && !text.isEmpty()) {
+                        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                        if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("CITY GO PUBLISH", text));
+                    }
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "تعذر فتح الرابط — تأكد من صحة رابط الصفحة", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
         public boolean startFile(String fileName) {
             try {
                 File dir = new File(getCacheDir(), "shares");
@@ -60,8 +77,7 @@ public class MainActivity extends BridgeActivity {
         public boolean appendChunk(String base64Chunk) {
             if (currentShareFile == null) return false;
             try (FileOutputStream fos = new FileOutputStream(currentShareFile, true)) {
-                byte[] bytes = Base64.decode(base64Chunk, Base64.DEFAULT);
-                fos.write(bytes);
+                fos.write(Base64.decode(base64Chunk, Base64.DEFAULT));
                 return true;
             } catch (Exception e) {
                 return false;
@@ -79,27 +95,18 @@ public class MainActivity extends BridgeActivity {
 
                     Intent intent = new Intent(Intent.ACTION_SEND);
                     intent.setType((mimeType != null && !mimeType.isEmpty()) ? mimeType : (hasFile ? "*/*" : "text/plain"));
-                    if (text != null && !text.isEmpty()) {
-                        intent.putExtra(Intent.EXTRA_TEXT, text);
-                    }
+                    if (text != null && !text.isEmpty()) intent.putExtra(Intent.EXTRA_TEXT, text);
 
                     if (hasFile && currentShareFile != null && currentShareFile.exists()) {
-                        Uri uri = FileProvider.getUriForFile(
-                                MainActivity.this,
-                                getPackageName() + ".fileprovider",
-                                currentShareFile
-                        );
+                        Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", currentShareFile);
                         intent.putExtra(Intent.EXTRA_STREAM, uri);
                         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     }
 
                     PackageManager pm = getPackageManager();
                     String target = null;
-                    if (pkgName != null && !pkgName.isEmpty() && isInstalled(pm, pkgName)) {
-                        target = pkgName;
-                    } else if (fallbackPkg != null && !fallbackPkg.isEmpty() && isInstalled(pm, fallbackPkg)) {
-                        target = fallbackPkg;
-                    }
+                    if (pkgName != null && !pkgName.isEmpty() && isInstalled(pm, pkgName)) target = pkgName;
+                    else if (fallbackPkg != null && !fallbackPkg.isEmpty() && isInstalled(pm, fallbackPkg)) target = fallbackPkg;
 
                     if (target != null) {
                         intent.setPackage(target);
@@ -111,24 +118,14 @@ public class MainActivity extends BridgeActivity {
                         startActivity(chooser);
                     }
                 } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "تعذر فتح التطبيق مباشرة — جرب اختيار التطبيق يدوياً", Toast.LENGTH_SHORT).show();
-                    try {
-                        Intent fallback = new Intent(Intent.ACTION_SEND);
-                        fallback.setType("text/plain");
-                        fallback.putExtra(Intent.EXTRA_TEXT, text);
-                        startActivity(Intent.createChooser(fallback, "مشاركة"));
-                    } catch (Exception ignored) {}
+                    Toast.makeText(MainActivity.this, "تعذر فتح التطبيق مباشرة", Toast.LENGTH_SHORT).show();
                 }
             });
         }
 
         private boolean isInstalled(PackageManager pm, String pkg) {
-            try {
-                pm.getPackageInfo(pkg, 0);
-                return true;
-            } catch (PackageManager.NameNotFoundException e) {
-                return false;
-            }
+            try { pm.getPackageInfo(pkg, 0); return true; }
+            catch (PackageManager.NameNotFoundException e) { return false; }
         }
     }
 }
