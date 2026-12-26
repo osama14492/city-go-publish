@@ -74,6 +74,8 @@ data class AppStrings(
     val offlineErrorHint: String,
     val mediaMissingOnReuse: String,
     val charsLabel: String,
+    val retryButton: String,
+    val toastNoShareApp: String,
 )
 
 val StringsAr = AppStrings(
@@ -148,6 +150,8 @@ val StringsAr = AppStrings(
     offlineErrorHint = "تعذر الاتصال بالذكاء الاصطناعي. يمكنك إعادة المحاولة أو استخدام القوالب الذكية بدون إنترنت.",
     mediaMissingOnReuse = "تم استعادة النصوص، يمكنك إعادة اختيار الفيديو إذا لزم الأمر",
     charsLabel = "حرف",
+    retryButton = "إعادة المحاولة",
+    toastNoShareApp = "تم نسخ الوصف، لكن لم يتم العثور على تطبيق مناسب للمشاركة",
 )
 
 val StringsEn = AppStrings(
@@ -222,6 +226,8 @@ val StringsEn = AppStrings(
     offlineErrorHint = "Could not reach Gemini AI. Retry or use instant offline Smart Templates below.",
     mediaMissingOnReuse = "Captions restored; pick media again if you want to attach a file",
     charsLabel = "chars",
+    retryButton = "Retry",
+    toastNoShareApp = "Caption copied, but no compatible app was found to share this media",
 )
 
 fun stringsFor(language: AppLanguage): AppStrings =

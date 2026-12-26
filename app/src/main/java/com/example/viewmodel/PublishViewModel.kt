@@ -422,13 +422,15 @@ class PublishViewModel(
             emitMessage(strings.toastEnterCaptionOrMedia)
             return
         }
-        emitMessage(strings.toastCopiedReadyToShare)
-        ShareHelper.copyAndLaunchShareSheet(
+        val launched = ShareHelper.copyAndLaunchShareSheet(
             context = appContext,
             platform = platform,
             caption = caption,
             media = state.pickedMedia,
             chooserTitle = strings.shareChooserTitle,
+        )
+        emitMessage(
+            if (launched) strings.toastCopiedReadyToShare else strings.toastNoShareApp,
         )
     }
 
