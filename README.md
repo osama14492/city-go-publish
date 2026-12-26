@@ -16,5 +16,5 @@ Lightweight, Android-first bilingual (Arabic RTL default / English LTR) social p
 The installable debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
 
 ### GitHub Actions
-Push to `main` (or trigger **Build Android APK** manually from the **Actions** tab on GitHub) and download `city-go-publish-apk` from the workflow **Artifacts**.
+If `app/google-services.json` is not committed to your GitHub repository (AI Studio's GitHub sync may omit it), add a repository secret named `GOOGLE_SERVICES_JSON` (containing the JSON from `app/google-services.json`) under **Settings → Secrets and variables → Actions**. Then push to `main` (or trigger **Build Android APK** manually from the **Actions** tab) and download `city-go-publish-apk` from the workflow **Artifacts**.
 
