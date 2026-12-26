@@ -1,11 +1,12 @@
 package com.example.viewmodel
 
-import android.app.Application
+import android.content.Context
 import android.net.Uri
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ai.CaptionGenerator
+import com.example.data.FirestoreRepository
 import com.example.data.PublishStorage
 import com.example.i18n.stringsFor
 import com.example.media.MediaHelper
@@ -19,6 +20,7 @@ import com.example.model.PickedMedia
 import com.example.model.QueueItemStatus
 import com.example.model.SocialPlatform
 import com.example.share.ShareHelper
+import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
@@ -29,6 +31,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -64,18 +67,33 @@ data class PublishUiState(
     val queueOrder: List<SocialPlatform> = emptyList(),
     val queueIndex: Int = 0,
     val queueStatuses: Map<String, QueueItemStatus> = emptyMap(),
+    val userDisplayName: String? = null,
+    val userEmail: String? = null,
+    val isCloudSynced: Boolean = false,
+    val cloudSyncError: String? = null,
 )
 
 sealed interface UiFeedbackEvent {
     data class ShowMessage(val text: String) : UiFeedbackEvent
 }
 
-class PublishViewModel(application: Application) : AndroidViewModel(application) {
+class PublishViewModel(
+    private val appContext: Context,
+    private val currentUserId: String,
+    private val userDisplayName: String?,
+    private val userEmail: String?,
+    private val storage: PublishStorage,
+    private val firestoreRepository: FirestoreRepository,
+) : ViewModel() {
 
-    private val storage = PublishStorage(application.applicationContext)
     private val captionGenerator = CaptionGenerator()
 
-    private val _uiState = MutableStateFlow(PublishUiState())
+    private val _uiState = MutableStateFlow(
+        PublishUiState(
+            userDisplayName = userDisplayName,
+            userEmail = userEmail,
+        ),
+    )
     val uiState: StateFlow<PublishUiState> = _uiState.asStateFlow()
 
     private val _events = MutableSharedFlow<UiFeedbackEvent>(extraBufferCapacity = 8)
@@ -120,7 +138,86 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
                     history = initial.history,
                 )
             }
+
+            firestoreRepository.ensureUserProfile(
+                userId = currentUserId,
+                displayName = userDisplayName,
+                email = userEmail,
+                defaultLanguage = initial.language,
+            )
+
+            launch { observeCloudDrafts() }
+            launch { observeCloudPresets() }
+            launch { observeCloudLanguage() }
         }
+    }
+
+    private suspend fun observeCloudDrafts() {
+        firestoreRepository.observeDrafts(currentUserId)
+            .catch { error ->
+                val firestoreError = generateSequence(error) { it.cause }
+                    .filterIsInstance<FirebaseFirestoreException>()
+                    .firstOrNull()
+                if (firestoreError == null && error is CancellationException) throw error
+                val rootError = firestoreError ?: error
+                Log.w(TAG, "Error observing cloud drafts", rootError)
+                _uiState.update {
+                    it.copy(cloudSyncError = rootError.localizedMessage ?: "Cloud sync error")
+                }
+            }
+            .collect { cloudDrafts ->
+                _uiState.update { state ->
+                    state.copy(
+                        history = cloudDrafts,
+                        isCloudSynced = true,
+                        cloudSyncError = null,
+                    )
+                }
+                storage.saveHistory(cloudDrafts)
+            }
+    }
+
+    private suspend fun observeCloudPresets() {
+        firestoreRepository.observePresets(currentUserId)
+            .catch { error ->
+                val firestoreError = generateSequence(error) { it.cause }
+                    .filterIsInstance<FirebaseFirestoreException>()
+                    .firstOrNull()
+                if (firestoreError == null && error is CancellationException) throw error
+                val rootError = firestoreError ?: error
+                Log.w(TAG, "Error observing cloud presets", rootError)
+                _uiState.update {
+                    it.copy(cloudSyncError = rootError.localizedMessage ?: "Cloud sync error")
+                }
+            }
+            .collect { cloudPresets ->
+                if (cloudPresets.isNotEmpty()) {
+                    val merged = DefaultBrandPresets.defaults().map { defaultPreset ->
+                        cloudPresets.firstOrNull { it.id == defaultPreset.id } ?: defaultPreset
+                    }
+                    _uiState.update {
+                        it.copy(presets = merged, isCloudSynced = true, cloudSyncError = null)
+                    }
+                    storage.savePresets(merged)
+                }
+            }
+    }
+
+    private suspend fun observeCloudLanguage() {
+        firestoreRepository.observeUserLanguage(currentUserId)
+            .catch { error ->
+                val firestoreError = generateSequence(error) { it.cause }
+                    .filterIsInstance<FirebaseFirestoreException>()
+                    .firstOrNull()
+                if (firestoreError == null && error is CancellationException) throw error
+                Log.w(TAG, "Error observing cloud language", firestoreError ?: error)
+            }
+            .collect { cloudLang ->
+                if (cloudLang != null && cloudLang != _uiState.value.language) {
+                    _uiState.update { it.copy(language = cloudLang) }
+                    storage.saveLanguage(cloudLang)
+                }
+            }
     }
 
     fun selectTab(tab: MainTab) {
@@ -131,6 +228,7 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update { it.copy(language = language) }
         viewModelScope.launch {
             storage.saveLanguage(language)
+            firestoreRepository.saveUserLanguage(currentUserId, language)
         }
     }
 
@@ -173,7 +271,7 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
     fun onMediaPicked(uri: Uri) {
         viewModelScope.launch {
             _uiState.update { it.copy(isProcessingMedia = true) }
-            val processed = MediaHelper.processPickedMedia(getApplication(), uri)
+            val processed = MediaHelper.processPickedMedia(appContext, uri)
             _uiState.update {
                 it.copy(
                     pickedMedia = processed ?: it.pickedMedia,
@@ -236,7 +334,7 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
 
         aiJob?.cancel()
         aiJob = viewModelScope.launch {
-            if (!captionGenerator.isNetworkConnected(getApplication())) {
+            if (!captionGenerator.isNetworkConnected(appContext)) {
                 _uiState.update { it.copy(aiUiState = AiUiState.Error(strings.offlineErrorHint)) }
                 return@launch
             }
@@ -312,7 +410,7 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
             emitMessage(strings.toastEnterCaptionOrMedia)
             return
         }
-        ShareHelper.copyToClipboard(getApplication(), platform.labelEn, caption)
+        ShareHelper.copyToClipboard(appContext, platform.labelEn, caption)
         emitMessage(strings.toastCopiedOnly)
     }
 
@@ -324,10 +422,9 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
             emitMessage(strings.toastEnterCaptionOrMedia)
             return
         }
-        // ALWAYS copy first, show toast, then open Share Sheet
         emitMessage(strings.toastCopiedReadyToShare)
         ShareHelper.copyAndLaunchShareSheet(
-            context = getApplication(),
+            context = appContext,
             platform = platform,
             caption = caption,
             media = state.pickedMedia,
@@ -409,6 +506,10 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
             }
             viewModelScope.launch {
                 storage.saveHistory(newHistory)
+                val result = firestoreRepository.saveDraft(currentUserId, entry)
+                result.onFailure { err ->
+                    _uiState.update { it.copy(cloudSyncError = err.localizedMessage) }
+                }
             }
             emitMessage(strings.toastQueueCompleted)
         }
@@ -426,6 +527,10 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update { it.copy(history = newHistory) }
         viewModelScope.launch {
             storage.saveHistory(newHistory)
+            val result = firestoreRepository.saveDraft(currentUserId, entry)
+            result.onFailure { err ->
+                _uiState.update { it.copy(cloudSyncError = err.localizedMessage) }
+            }
         }
         emitMessage(strings.toastDraftSaved)
     }
@@ -478,6 +583,10 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update { it.copy(history = updated) }
         viewModelScope.launch {
             storage.saveHistory(updated)
+            val result = firestoreRepository.deleteDraft(currentUserId, id)
+            result.onFailure { err ->
+                _uiState.update { it.copy(cloudSyncError = err.localizedMessage) }
+            }
         }
     }
 
@@ -486,6 +595,10 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update { it.copy(presets = updated) }
         viewModelScope.launch {
             storage.savePresets(updated)
+            val result = firestoreRepository.savePresets(currentUserId, updated)
+            result.onFailure { err ->
+                _uiState.update { it.copy(cloudSyncError = err.localizedMessage) }
+            }
         }
         emitMessage(strings.toastPresetsSaved)
     }

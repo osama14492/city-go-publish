@@ -1,0 +1,156 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.language is string && data.language in ['ar', 'en'] &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100)) &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 200)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPreset(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.labelAr is string && data.labelAr.size() >= 1 && data.labelAr.size() <= 60 &&
+             data.labelEn is string && data.labelEn.size() >= 1 && data.labelEn.size() <= 60 &&
+             data.handle is string && data.handle.size() <= 60 &&
+             data.whatsappNumber is string && data.whatsappNumber.size() <= 40 &&
+             data.defaultHashtags is string && data.defaultHashtags.size() <= 400 &&
+             data.toneHintAr is string && data.toneHintAr.size() <= 300 &&
+             data.toneHintEn is string && data.toneHintEn.size() <= 300 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDraft(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.presetId is string && data.presetId.size() >= 1 && data.presetId.size() <= 64 &&
+             data.masterCaption is string && data.masterCaption.size() <= 5000 &&
+             data.selectedPlatformIds is list && data.selectedPlatformIds.size() <= 10 &&
+             (data.selectedPlatformIds.size() == 0 || data.selectedPlatformIds[0] is string) &&
+             data.donePlatformIds is list && data.donePlatformIds.size() <= 10 &&
+             (data.donePlatformIds.size() == 0 || data.donePlatformIds[0] is string) &&
+             data.tailoredCaptions is map && data.tailoredCaptions.size() <= 10 &&
+             data.publishedLog is bool &&
+             (!('mediaFileName' in data) || (data.mediaFileName is string && data.mediaFileName.size() <= 255)) &&
+             (!('mediaKind' in data) || (data.mediaKind is string && data.mediaKind in ['IMAGE', 'VIDEO'])) &&
+             (!('mediaSizeBytes' in data) || (data.mediaSizeBytes is int && data.mediaSizeBytes >= 0)) &&
+             (!('mediaDurationMs' in data) || (data.mediaDurationMs is int && data.mediaDurationMs >= 0)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'language', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'language', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'language', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /presets/{presetId} {
+        allow get: if isOwner(userId) && isValidId(presetId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(presetId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'labelAr', 'labelEn', 'handle',
+                           'whatsappNumber', 'defaultHashtags', 'toneHintAr',
+                           'toneHintEn', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'labelAr', 'labelEn', 'handle',
+                           'whatsappNumber', 'defaultHashtags', 'toneHintAr',
+                           'toneHintEn', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidPreset(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(presetId) &&
+                         isValidPreset(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'labelAr', 'labelEn', 'handle', 'whatsappNumber',
+                           'defaultHashtags', 'toneHintAr', 'toneHintEn', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(presetId);
+      }
+
+      match /drafts/{draftId} {
+        allow get: if isOwner(userId) && isValidId(draftId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(draftId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'presetId', 'masterCaption',
+                           'selectedPlatformIds', 'donePlatformIds',
+                           'tailoredCaptions', 'publishedLog',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'presetId', 'masterCaption',
+                           'selectedPlatformIds', 'donePlatformIds',
+                           'tailoredCaptions', 'publishedLog',
+                           'mediaFileName', 'mediaKind', 'mediaSizeBytes',
+                           'mediaDurationMs', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDraft(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(draftId) &&
+                         isValidDraft(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'presetId', 'masterCaption', 'selectedPlatformIds',
+                           'donePlatformIds', 'tailoredCaptions', 'publishedLog',
+                           'mediaFileName', 'mediaKind', 'mediaSizeBytes',
+                           'mediaDurationMs', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(draftId);
+      }
+    }
+  }
+}

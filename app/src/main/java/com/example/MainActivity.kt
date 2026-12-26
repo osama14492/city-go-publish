@@ -34,20 +34,33 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.credentials.CredentialManager
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.auth.authStateFlow
+import com.example.auth.signOutFromFirebase
+import com.example.data.FirestoreRepository
+import com.example.data.PublishStorage
 import com.example.firebase.configureAppCheck
 import com.example.i18n.stringsFor
 import com.example.model.AppLanguage
 import com.example.ui.components.CityGoHeader
 import com.example.ui.components.PublishQueueSheet
+import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.CreateScreen
 import com.example.ui.screens.HistoryScreen
 import com.example.ui.screens.SettingsScreen
@@ -59,10 +72,12 @@ import com.example.ui.theme.CityGoLagoonTeal
 import com.example.ui.theme.CityGoMintMuted
 import com.example.ui.theme.CityGoMintWhite
 import com.example.ui.theme.CityGoPublishTheme
-import com.example.ui.theme.CityGoTurquoise
 import com.example.viewmodel.MainTab
 import com.example.viewmodel.PublishViewModel
 import com.example.viewmodel.UiFeedbackEvent
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.FirebaseFirestore
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,16 +93,67 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             CityGoPublishTheme {
-                CityGoPublishApp()
+                AppNavigationRoot()
             }
         }
     }
 }
 
 @Composable
-private fun CityGoPublishApp(
-    viewModel: PublishViewModel = viewModel(),
+private fun AppNavigationRoot() {
+    val auth = remember { Firebase.auth }
+    val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
+    var authLanguage by remember { mutableStateOf(AppLanguage.AR) }
+
+    val user = currentUser
+    if (user == null) {
+        AuthScreen(
+            language = authLanguage,
+            onToggleLanguage = {
+                authLanguage = if (authLanguage == AppLanguage.AR) AppLanguage.EN else AppLanguage.AR
+            },
+            onAuthSuccess = {
+                // AuthStateListener drives navigation cleanly
+            },
+        )
+    } else {
+        key(user.uid) {
+            AuthenticatedCityGoApp(
+                currentUserId = user.uid,
+                userDisplayName = user.displayName,
+                userEmail = user.email,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AuthenticatedCityGoApp(
+    currentUserId: String,
+    userDisplayName: String?,
+    userEmail: String?,
 ) {
+    val viewModel: PublishViewModel = viewModel(
+        key = currentUserId,
+        factory = viewModelFactory {
+            initializer {
+                val app = checkNotNull(this[APPLICATION_KEY]) {
+                    "APPLICATION_KEY missing from CreationExtras"
+                }
+                val databaseId = app.getString(R.string.firestore_database_id)
+                val db = FirebaseFirestore.getInstance(databaseId)
+                PublishViewModel(
+                    appContext = app.applicationContext,
+                    currentUserId = currentUserId,
+                    userDisplayName = userDisplayName,
+                    userEmail = userEmail,
+                    storage = PublishStorage(app.applicationContext),
+                    firestoreRepository = FirestoreRepository(db),
+                )
+            }
+        },
+    )
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val strings = remember(uiState.language) { stringsFor(uiState.language) }
     val layoutDirection = if (uiState.language == AppLanguage.AR) {
@@ -98,6 +164,8 @@ private fun CityGoPublishApp(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val credentialManager = remember(context) { CredentialManager.create(context) }
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -239,10 +307,20 @@ private fun CityGoPublishApp(
                 MainTab.SETTINGS -> SettingsScreen(
                     language = uiState.language,
                     presets = uiState.presets,
+                    userDisplayName = uiState.userDisplayName,
+                    userEmail = uiState.userEmail,
+                    isCloudSynced = uiState.isCloudSynced,
+                    cloudSyncError = uiState.cloudSyncError,
                     strings = strings,
                     onSelectLanguage = viewModel::setLanguage,
                     onSavePresets = viewModel::saveUpdatedPresets,
                     onResetPresets = viewModel::resetDefaultPresets,
+                    onSignOut = {
+                        signOutFromFirebase(
+                            credentialManager = credentialManager,
+                            scope = scope,
+                        )
+                    },
                     modifier = Modifier.padding(innerPadding),
                 )
             }

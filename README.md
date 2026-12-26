@@ -14,3 +14,7 @@ Lightweight, Android-first bilingual (Arabic RTL default / English LTR) social p
 ./gradlew assembleDebug
 ```
 The installable debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+
+### GitHub Actions
+Push to `main` (or trigger **Build Android APK** manually from the **Actions** tab on GitHub) and download `city-go-publish-apk` from the workflow **Artifacts**.
+

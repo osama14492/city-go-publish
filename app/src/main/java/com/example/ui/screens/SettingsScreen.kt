@@ -19,7 +19,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
@@ -39,7 +42,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -55,20 +57,28 @@ import com.example.ui.theme.CityGoBorderTeal
 import com.example.ui.theme.CityGoCardTeal
 import com.example.ui.theme.CityGoCardTealAlt
 import com.example.ui.theme.CityGoDeepTeal
+import com.example.ui.theme.CityGoError
+import com.example.ui.theme.CityGoErrorContainer
 import com.example.ui.theme.CityGoGold
 import com.example.ui.theme.CityGoLagoonTeal
 import com.example.ui.theme.CityGoMintMuted
 import com.example.ui.theme.CityGoMintWhite
+import com.example.ui.theme.CityGoSuccess
 import com.example.ui.theme.CityGoTurquoise
 
 @Composable
 fun SettingsScreen(
     language: AppLanguage,
     presets: List<BrandPresetConfig>,
+    userDisplayName: String?,
+    userEmail: String?,
+    isCloudSynced: Boolean,
+    cloudSyncError: String?,
     strings: AppStrings,
     onSelectLanguage: (AppLanguage) -> Unit,
     onSavePresets: (List<BrandPresetConfig>) -> Unit,
     onResetPresets: () -> Unit,
+    onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val editablePresets = remember { mutableStateListOf<BrandPresetConfig>() }
@@ -76,6 +86,8 @@ fun SettingsScreen(
         editablePresets.clear()
         editablePresets.addAll(presets)
     }
+
+    val isAr = language == AppLanguage.AR
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -94,6 +106,121 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.titleMedium,
                     color = CityGoMintWhite,
                 )
+            }
+
+            // Account & Cloud Sync Card
+            item(key = "account_card") {
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = CityGoCardTeal),
+                    border = BorderStroke(1.dp, CityGoBorderTeal),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.AccountCircle,
+                                    contentDescription = null,
+                                    tint = CityGoTurquoise,
+                                    modifier = Modifier.size(34.dp),
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column {
+                                    Text(
+                                        text = userDisplayName?.takeIf { it.isNotBlank() }
+                                            ?: if (isAr) "حساب Google المتصل" else "Google Account",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = CityGoMintWhite,
+                                    )
+                                    if (!userEmail.isNullOrBlank()) {
+                                        Text(
+                                            text = userEmail,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = CityGoMintMuted,
+                                        )
+                                    }
+                                }
+                            }
+
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = if (isCloudSynced) {
+                                    CityGoSuccess.copy(alpha = 0.16f)
+                                } else {
+                                    CityGoCardTealAlt
+                                },
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.CloudDone,
+                                        contentDescription = null,
+                                        tint = if (isCloudSynced) CityGoSuccess else CityGoGold,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = if (isAr) "سحابة Firebase" else "Cloud Sync",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (isCloudSynced) CityGoSuccess else CityGoGold,
+                                    )
+                                }
+                            }
+                        }
+
+                        if (!cloudSyncError.isNullOrBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = CityGoErrorContainer,
+                                border = BorderStroke(1.dp, CityGoError.copy(alpha = 0.5f)),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    text = cloudSyncError,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = CityGoMintWhite,
+                                    modifier = Modifier.padding(10.dp),
+                                )
+                            }
+                        }
+
+                        OutlinedButton(
+                            onClick = onSignOut,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, CityGoError.copy(alpha = 0.7f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("sign_out_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.Logout,
+                                contentDescription = null,
+                                tint = CityGoError,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = if (isAr) "تسجيل الخروج" else "Sign Out",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = CityGoError,
+                            )
+                        }
+                    }
+                }
             }
 
             // Language Card
@@ -185,7 +312,7 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
-                            text = if (language == AppLanguage.AR) item.labelAr else item.labelEn,
+                            text = if (isAr) item.labelAr else item.labelEn,
                             style = MaterialTheme.typography.titleSmall,
                             color = CityGoGold,
                         )
