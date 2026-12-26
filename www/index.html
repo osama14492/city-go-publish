@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>CITY GO PUBLISH</title>
+<style>
+  :root{--bg:#F2FAF9;--dark:#071A1F;--teal:#0B4F51;--accent:#14B8A6;--gold:#E5B84B;--card:#FFFFFF;--text:#071A1F;--muted:#4A6B6F;--border:#CBE8E5;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:78px;}
+  header{background:linear-gradient(135deg,var(--dark),var(--teal));color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;box-shadow:0 4px 12px rgba(7,26,31,.2);}
+  .brand{display:flex;flex-direction:column;line-height:1.05;}
+  .brand .top{font-size:18px;font-weight:900;letter-spacing:.5px;}
+  .brand .top span{color:var(--accent);}
+  .brand .sub{font-size:11px;font-weight:800;color:var(--gold);letter-spacing:1.4px;}
+  .lang-btn{background:#fff;color:var(--dark);border:none;border-radius:999px;padding:6px 12px;font-weight:800;font-size:12px;cursor:pointer;}
+  main{max-width:520px;margin:0 auto;padding:12px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(7,26,31,.05);}
+  .card h3{margin:0 0 10px;font-size:15px;color:var(--dark);display:flex;align-items:center;gap:7px;}
+  .btn{border:none;border-radius:12px;padding:11px 14px;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .08s;}
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--accent);color:var(--dark);width:100%;}
+  .btn-gold{background:var(--gold);color:var(--dark);width:100%;}
+  .btn-dark{background:var(--dark);color:#fff;}
+  .btn-soft{background:#E6F6F4;color:var(--teal);border:1px solid var(--accent);}
+  .btn-sm{padding:8px 10px;font-size:12px;border-radius:10px;}
+  .preview{margin-top:10px;border-radius:12px;overflow:hidden;background:var(--dark);text-align:center;}
+  .preview video,.preview img{width:100%;max-height:240px;object-fit:contain;display:block;margin:0 auto;}
+  .meta{padding:8px 10px;color:#CBE8E5;font-size:12px;display:flex;justify-content:space-between;align-items:center;}
+  textarea,input[type="text"]{width:100%;border:1px solid var(--border);border-radius:12px;padding:11px;font-size:14px;font-family:inherit;color:var(--text);background:#FBFEFD;resize:vertical;}
+  textarea:focus,input:focus{outline:none;border-color:var(--accent);}
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+  .chip{border:1px solid var(--border);background:#F2FAF9;color:var(--teal);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;}
+  .chip.active{background:var(--teal);color:#fff;border-color:var(--teal);}
+  .platforms{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .plat{display:flex;align-items:center;gap:8px;padding:10px;border:1.5px solid var(--border);border-radius:12px;background:#fff;cursor:pointer;font-size:13px;font-weight:800;color:var(--dark);}
+  .plat.sel{border-color:var(--accent);background:#E6F6F4;color:var(--teal);}
+  .plat svg{width:18px;height:18px;flex-shrink:0;}
+  .tailored{border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:9px;background:#F9FEFD;}
+  .tailored-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;font-weight:800;color:var(--teal);}
+  .row-actions{display:flex;gap:6px;margin-top:7px;}
+  .row-actions .btn{flex:1;}
+  .done-badge{background:#DCFCE7;color:#166534;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px;z-index:20;}
+  nav button{background:none;border:none;color:var(--muted);font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px;border-radius:12px;cursor:pointer;}
+  nav button.active{background:var(--teal);color:#fff;}
+  .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;z-index:99;display:none;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap;}
+  .hide{display:none!important;}
+  .hist-item{border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;background:#FBFEFD;}
+  .hist-item small{color:var(--muted);font-size:11px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="top">CITY <span>GO</span></div>
+    <div class="sub">PUBLISH</div>
+  </div>
+  <button class="lang-btn" id="langBtn">EN</button>
+</header>
+
+<main>
+  <!-- CREATE TAB -->
+  <section id="tabCreate">
+    <div class="card">
+      <h3 data-i="mediaTitle">1. اختر الفيديو أو الصورة</h3>
+      <input type="file" id="mediaInput" accept="video/*,image/*" class="hide" />
+      <button class="btn btn-soft" style="width:100%" onclick="document.getElementById('mediaInput').click()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span data-i="pickBtn">اختيار من المعرض</span>
+      </button>
+      <div id="previewBox" class="preview hide"></div>
+    </div>
+
+    <div class="card">
+      <h3 data-i="captionTitle">2. اكتب البوست الأساسي</h3>
+      <div class="presets" id="presets">
+        <button class="chip active" data-p="citygo">CITY GO</button>
+        <button class="chip" data-p="freshly">FRESHLY</button>
+        <button class="chip" data-p="general" data-i="general">عام</button>
+      </div>
+      <textarea id="masterCaption" rows="4" placeholder="اكتب فكرة البوست أو العرض هنا..."></textarea>
+      <button class="btn btn-gold" style="margin-top:9px" id="genBtn" data-i="genBtn">تجهيز الصيغ لكل منصة ✨</button>
+    </div>
+
+    <div class="card">
+      <h3 data-i="platTitle">3. اختر المنصات</h3>
+      <div class="platforms" id="platformGrid"></div>
+    </div>
+
+    <div class="card hide" id="queueCard">
+      <h3 data-i="readyTitle">4. جاهز للنشر</h3>
+      <button class="btn btn-primary" id="nextQueueBtn" data-i="queueBtn">ابدأ النشر بالتتابع</button>
+      <div id="tailoredList"></div>
+    </div>
+  </section>
+
+  <!-- HISTORY TAB -->
+  <section id="tabHistory" class="hide">
+    <div class="card">
+      <h3 data-i="histTitle">سجل البوستات المحفوظة</h3>
+      <div id="historyList"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS TAB -->
+  <section id="tabSettings" class="hide">
+    <div class="card">
+      <h3 data-i="setTitle">إعدادات العلامة والهاشتاجات</h3>
+      <label style="font-size:12px;font-weight:700">CITY GO</label>
+      <input type="text" id="tagCitygo" style="margin:5px 0 10px" />
+      <label style="font-size:12px;font-weight:700">FRESHLY</label>
+      <input type="text" id="tagFreshly" style="margin:5px 0 12px" />
+      <button class="btn btn-primary" id="saveSetBtn" data-i="saveBtn">حفظ الإعدادات</button>
+    </div>
+    <div class="card">
+      <h3 data-i="tipTitle">معلومة سريعة</h3>
+      <p style="margin:0;font-size:13px;line-height:1.6;color:var(--muted)" data-i="tipText">
+        تطبيقات زي إنستجرام وتيك توك بتلغي النص تلقائياً أثناء المشاركة. عشان كده التطبيق بينسخلك الوصف في الحافظة أولاً قبل ما يفتح شاشة المشاركة — أول ما تفتح التطبيق اضغط لصق وانشر على طول.
+      </p>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="active" data-tab="Create">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    <span data-i="tabCreate">إنشاء</span>
+  </button>
+  <button data-tab="History">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+    <span data-i="tabHistory">السجل</span>
+  </button>
+  <button data-tab="Settings">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span data-i="tabSettings">الإعدادات</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PLATFORMS = [
+  {id:'facebook', name:'Facebook', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>'},
+  {id:'instagram', name:'Instagram', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>'},
+  {id:'tiktok', name:'TikTok', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>'},
+  {id:'youtube', name:'YouTube Shorts', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15"/></svg>'},
+  {id:'whatsapp', name:'WhatsApp', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.1-5.1A8.5 8.5 0 1 1 21 11.5z"/></svg>'},
+  {id:'telegram', name:'Telegram', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>'}
+];
+
+let lang = localStorage.getItem('cgp_lang') || 'ar';
+let preset = 'citygo';
+let selected = new Set(['facebook','instagram','tiktok','youtube']);
+let mediaFile = null;
+let tailored = {};
+let doneSet = new Set();
+
+const defaultTags = {
+  citygo: '#CITY_GO #الغردقة #Hurghada #توصيل_الغردقة @CityGoHurghada',
+  freshly: '#FRESHLY #Hurghada #الغردقة #مشروبات_طازجة #Coffee'
+};
+let tags = JSON.parse(localStorage.getItem('cgp_tags') || JSON.stringify(defaultTags));
+document.getElementById('tagCitygo').value = tags.citygo;
+document.getElementById('tagFreshly').value = tags.freshly;
+
+const dict = {
+  ar: {mediaTitle:'1. اختر الفيديو أو الصورة',pickBtn:'اختيار من المعرض',captionTitle:'2. اكتب البوست الأساسي',general:'عام',genBtn:'تجهيز الصيغ لكل منصة',platTitle:'3. اختر المنصات',readyTitle:'4. جاهز للنشر',queueBtn:'ابدأ النشر بالتتابع',histTitle:'سجل البوستات المحفوظة',setTitle:'إعدادات العلامة والهاشتاجات',saveBtn:'حفظ الإعدادات',tipTitle:'معلومة سريعة',tipText:'تطبيقات زي إنستجرام وتيك توك بتلغي النص تلقائياً أثناء المشاركة. عشان كده التطبيق بينسخلك الوصف في الحافظة أولاً قبل ما يفتح شاشة المشاركة — أول ما تفتح التطبيق اضغط لصق وانشر على طول.',tabCreate:'إنشاء',tabHistory:'السجل',tabSettings:'الإعدادات',copyShare:'نسخ + مشاركة',copyOnly:'نسخ فقط',done:'تم',emptyHist:'مفيش بوستات محفوظة لسه.',reuse:'إعادة الاستخدام',copied:'تم نسخ الوصف للحافظة',needText:'اكتب نص البوست الأول',needPlat:'اختار منصة واحدة على الأقل',remove:'حذف'},
+  en: {mediaTitle:'1. Choose Video or Image',pickBtn:'Pick from Gallery',captionTitle:'2. Write Master Caption',general:'General',genBtn:'Generate Platform Captions',platTitle:'3. Select Platforms',readyTitle:'4. Ready to Publish',queueBtn:'Start Sequential Share',histTitle:'Saved Post History',setTitle:'Brand Presets & Hashtags',saveBtn:'Save Settings',tipTitle:'Quick Tip',tipText:'Apps like Instagram and TikTok strip shared text. This app copies the caption to your clipboard FIRST before opening the Share Sheet — just paste and publish!',tabCreate:'Create',tabHistory:'History',tabSettings:'Settings',copyShare:'Copy + Share',copyOnly:'Copy Only',done:'Done',emptyHist:'No saved posts yet.',reuse:'Reuse',copied:'Caption copied to clipboard',needText:'Write a caption first',needPlat:'Select at least one platform',remove:'Remove'}
+};
+
+function t(k){ return dict[lang][k] || k; }
+function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.style.display='block'; clearTimeout(window._tt); window._tt=setTimeout(()=>el.style.display='none',2200); }
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
+  document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  renderHistory();
+  if(!document.getElementById('queueCard').classList.contains('hide')) renderTailored();
+}
+document.getElementById('langBtn').onclick = () => { lang = lang==='ar'?'en':'ar'; localStorage.setItem('cgp_lang',lang); applyLang(); };
+
+function renderPlatforms(){
+  const grid = document.getElementById('platformGrid');
+  grid.innerHTML = PLATFORMS.map(p => `<div class="plat ${selected.has(p.id)?'sel':''}" data-id="${p.id}">${p.icon}<span>${p.name}</span></div>`).join('');
+  grid.querySelectorAll('.plat').forEach(el => el.onclick = () => {
+    const id = el.dataset.id;
+    selected.has(id) ? selected.delete(id) : selected.add(id);
+    renderPlatforms();
+  });
+}
+
+document.querySelectorAll('#presets .chip').forEach(ch => ch.onclick = () => {
+  document.querySelectorAll('#presets .chip').forEach(c => c.classList.remove('active'));
+  ch.classList.add('active');
+  preset = ch.dataset.p;
+});
+
+document.getElementById('mediaInput').onchange = e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  mediaFile = f;
+  const url = URL.createObjectURL(f);
+  const mb = (f.size/1024/1024).toFixed(1);
+  const box = document.getElementById('previewBox');
+  box.classList.remove('hide');
+  box.innerHTML = (f.type.startsWith('video') ? `<video src="${url}" controls playsinline></video>` : `<img src="${url}" />`) +
+    `<div class="meta"><span>${f.name} (${mb} MB)</span><button class="btn btn-sm btn-gold" onclick="clearMedia()">${t('remove')}</button></div>`;
+};
+function clearMedia(){ mediaFile=null; document.getElementById('mediaInput').value=''; document.getElementById('previewBox').classList.add('hide'); }
+
+function buildTailored(text){
+  const hash = preset==='citygo' ? tags.citygo : (preset==='freshly' ? tags.freshly : '#Hurghada #Egypt');
+  const cta = preset==='citygo' ? (lang==='ar'?'اطلب الآن عبر CITY GO — واتساب: 01507979090':'Order now on CITY GO — WhatsApp: 01507979090') : '';
+  const out = {};
+  if(selected.has('facebook')) out.facebook = `${text}\n\n${cta?cta+'\n':''}${hash}`;
+  if(selected.has('instagram')) out.instagram = `${text}\n.\n.\n${cta?cta+'\n':''}${hash} #Reels #Explore #RedSea`;
+  if(selected.has('tiktok')) out.tiktok = `${text.slice(0,140)}\n${hash} #fyp #viral`;
+  if(selected.has('youtube')) out.youtube = `${text.slice(0,65)} #Shorts\n\n${text}\n${hash}`;
+  if(selected.has('whatsapp')) out.whatsapp = `${text}${cta?'\n\n'+cta:''}`;
+  if(selected.has('telegram')) out.telegram = `${text}\n\n${cta?cta+'\n':''}${hash}`;
+  return out;
+}
+
+document.getElementById('genBtn').onclick = () => {
+  const txt = document.getElementById('masterCaption').value.trim();
+  if(!txt) return toast(t('needText'));
+  if(!selected.size) return toast(t('needPlat'));
+  tailored = buildTailored(txt);
+  doneSet = new Set();
+  document.getElementById('queueCard').classList.remove('hide');
+  renderTailored();
+  saveHistory(txt);
+  document.getElementById('queueCard').scrollIntoView({behavior:'smooth'});
+};
+
+function renderTailored(){
+  const list = document.getElementById('tailoredList');
+  list.innerHTML = Array.from(selected).map(id => {
+    const p = PLATFORMS.find(x=>x.id===id);
+    const val = tailored[id] || '';
+    const isDone = doneSet.has(id);
+    return `<div class="tailored">
+      <div class="tailored-head"><span>${p.name}</span>${isDone?`<span class="done-badge">${t('done')} ✓</span>`:''}</div>
+      <textarea rows="3" data-t="${id}">${val}</textarea>
+      <div class="row-actions">
+        <button class="btn btn-soft btn-sm" onclick="copyText('${id}')">${t('copyOnly')}</button>
+        <button class="btn btn-primary btn-sm" onclick="sharePlatform('${id}')">${t('copyShare')}</button>
+      </div>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('textarea').forEach(ta => ta.oninput = () => tailored[ta.dataset.t] = ta.value);
+}
+
+async function copyRaw(str){
+  try {
+    if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Clipboard){
+      await Capacitor.Plugins.Clipboard.write({string: str});
+    } else {
+      await navigator.clipboard.writeText(str);
+    }
+  } catch(e){
+    const ta=document.createElement('textarea'); ta.value=str; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+}
+
+async function copyText(id){ await copyRaw(tailored[id]||''); toast(t('copied')); }
+
+async function sharePlatform(id){
+  const text = tailored[id] || '';
+  await copyRaw(text);
+  toast(t('copied'));
+  doneSet.add(id);
+  renderTailored();
+  try {
+    if(navigator.share){
+      const payload = { text };
+      if(mediaFile && (!navigator.canShare || navigator.canShare({files:[mediaFile]}))){
+        payload.files = [mediaFile];
+      }
+      await navigator.share(payload);
+    }
+  } catch(e){}
+}
+
+document.getElementById('nextQueueBtn').onclick = () => {
+  const next = Array.from(selected).find(id => !doneSet.has(id));
+  if(!next){ doneSet = new Set(); renderTailored(); return; }
+  sharePlatform(next);
+};
+
+function saveHistory(txt){
+  const arr = JSON.parse(localStorage.getItem('cgp_hist') || '[]');
+  arr.unshift({txt, preset, plats:Array.from(selected), ts:new Date().toLocaleString()});
+  localStorage.setItem('cgp_hist', JSON.stringify(arr.slice(0,25)));
+  renderHistory();
+}
+
+function renderHistory(){
+  const arr = JSON.parse(localStorage.getItem('cgp_hist') || '[]');
+  const box = document.getElementById('historyList');
+  if(!arr.length){ box.innerHTML = `<p style="color:var(--muted);font-size:13px">${t('emptyHist')}</p>`; return; }
+  box.innerHTML = arr.map((h,i) => `<div class="hist-item"><div style="font-size:13px;font-weight:700;margin-bottom:4px">${h.txt.slice(0,90)}</div><small>${h.ts} • ${h.plats.join(', ')}</small><div style="margin-top:7px"><button class="btn btn-soft btn-sm" onclick="reuse(${i})">${t('reuse')}</button></div></div>`).join('');
+}
+function reuse(i){
+  const arr = JSON.parse(localStorage.getItem('cgp_hist') || '[]');
+  const h = arr[i]; if(!h) return;
+  document.getElementById('masterCaption').value = h.txt;
+  selected = new Set(h.plats);
+  renderPlatforms();
+  switchTab('Create');
+}
+
+document.getElementById('saveSetBtn').onclick = () => {
+  tags.citygo = document.getElementById('tagCitygo').value;
+  tags.freshly = document.getElementById('tagFreshly').value;
+  localStorage.setItem('cgp_tags', JSON.stringify(tags));
+  toast(t('done'));
+};
+
+function switchTab(name){
+  ['Create','History','Settings'].forEach(n => document.getElementById('tab'+n).classList.toggle('hide', n!==name));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab===name));
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+renderPlatforms();
+applyLang();
+</script>
+</body>
+</html>

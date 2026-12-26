@@ -1,0 +1,8 @@
+{
+  "appId": "com.citygo.publish",
+  "appName": "CITY GO PUBLISH",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
