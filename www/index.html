@@ -56,6 +56,13 @@
   .hist-item small{color:var(--muted);font-size:11px;}
   .hint{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.5;}
   label.fld{display:block;font-size:12px;font-weight:800;color:var(--teal);margin:8px 0 4px;}
+  .prog-overlay{position:fixed;inset:0;background:rgba(7,26,31,.78);display:none;align-items:center;justify-content:center;z-index:200;padding:20px;}
+  .prog-box{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:340px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.35);}
+  .prog-title{font-size:15px;font-weight:900;color:#071A1F;margin-bottom:6px;}
+  .prog-sub{font-size:12px;color:#4A6B6F;margin-bottom:12px;font-weight:700;}
+  .prog-track{height:12px;background:#E6F6F4;border-radius:999px;overflow:hidden;border:1px solid #CBE8E5;}
+  .prog-bar{height:100%;width:0%;background:linear-gradient(90deg,#0B4F51,#14B8A6,#E5B84B);transition:width .12s linear;}
+  .prog-pct{margin-top:8px;font-size:14px;font-weight:900;color:#0B4F51;}
 </style>
 </head>
 <body>
@@ -175,6 +182,7 @@
 </nav>
 
 <div class="toast" id="toast"></div>
+<div class="prog-overlay" id="progOverlay"><div class="prog-box"><div class="prog-title" id="progTitle">جاري تجهيز الفيديو للنشر...</div><div class="prog-sub" id="progSub">خليك داخل التطبيق — ثواني ويفتحلك المنصة</div><div class="prog-track"><div class="prog-bar" id="progBar"></div></div><div class="prog-pct" id="progPct">0%</div></div></div>
 
 <script>
 const PLATFORMS = [
@@ -409,16 +417,24 @@ async function ensureNativeMediaCached(){
   if(!mediaFile || !window.NativeShare) return false;
   const key = `${mediaFile.name}_${mediaFile.size}_${mediaFile.lastModified}`;
   if(cachedMediaKey === key) return true;
-  toast(t('preparing'));
-  if(!window.NativeShare.startFile(mediaFile.name || 'media.mp4')) return false;
-  const CHUNK = 256 * 1024;
+  const ov=document.getElementById('progOverlay'), bar=document.getElementById('progBar'), pctEl=document.getElementById('progPct'), sub=document.getElementById('progSub');
+  const totalMB=(mediaFile.size/1024/1024).toFixed(1);
+  ov.style.display='flex'; bar.style.width='0%'; pctEl.textContent='0%'; sub.textContent=`0.0 / ${totalMB} MB`;
+  if(!window.NativeShare.startFile(mediaFile.name || 'media.mp4')){ ov.style.display='none'; return false; }
+  const CHUNK = 1024 * 1024;
   for(let offset=0; offset<mediaFile.size; offset+=CHUNK){
     const buf = await mediaFile.slice(offset, offset + CHUNK).arrayBuffer();
-    if(!window.NativeShare.appendChunk(arrayBufToBase64(buf))) return false;
+    if(!window.NativeShare.appendChunk(arrayBufToBase64(buf))){ ov.style.display='none'; return false; }
+    const done=Math.min(mediaFile.size, offset+CHUNK);
+    const pct=Math.round((done/mediaFile.size)*100);
+    bar.style.width=pct+'%'; pctEl.textContent=pct+'%';
+    sub.textContent=`${(done/1024/1024).toFixed(1)} / ${totalMB} MB`;
+    await new Promise(r=>setTimeout(r,0));
   }
-  cachedMediaKey = key; return true;
+  cachedMediaKey = key;
+  ov.style.display='none';
+  return true;
 }
-
 async function sharePlatform(id){
   const p = PLATFORMS.find(x=>x.id===id);
   const text = tailored[id] || '';

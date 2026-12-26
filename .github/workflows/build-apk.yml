@@ -31,6 +31,25 @@ jobs:
           npx cap add android
           mkdir -p android/app/src/main/java/com/citygo/publish
           cp MainActivity.java android/app/src/main/java/com/citygo/publish/MainActivity.java
+          node -e '
+          const fs=require("fs");
+          const p="android/app/src/main/AndroidManifest.xml";
+          let m=fs.readFileSync(p,"utf8");
+          const q=`<queries>
+    <package android:name="com.facebook.katana" />
+    <package android:name="com.facebook.lite" />
+    <package android:name="com.instagram.android" />
+    <package android:name="com.instagram.lite" />
+    <package android:name="com.zhiliaoapp.musically" />
+    <package android:name="com.ss.android.ugc.trill" />
+    <package android:name="com.google.android.youtube" />
+    <package android:name="com.whatsapp" />
+    <package android:name="com.whatsapp.w4b" />
+    <package android:name="org.telegram.messenger" />
+    <package android:name="org.telegram.plus" />
+  </queries>`;
+          if(!m.includes("<queries>")){ m=m.replace("</manifest>", q+"\n</manifest>"); fs.writeFileSync(p,m); }
+          '
           npx cap sync android
 
       - name: Build Debug APK
