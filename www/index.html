@@ -100,7 +100,8 @@
     </div>
 
     <div class="card hide" id="queueCard">
-      <h3 data-i="readyTitle">4. جاهز للنشر</h3>
+      <h3 data-i="readyTitle">4. جاهز للنشر المباشر</h3>
+      <p class="hint" style="margin:0 0 8px" data-i="directNote">هيفتحلك التطبيق مباشرة والفيديو محمّل جواه + النص منسوخ — اضغط لصق ثم نشر!</p>
       <button class="btn btn-primary" id="nextQueueBtn" data-i="queueBtn">ابدأ النشر بالتتابع</button>
       <div id="tailoredList"></div>
     </div>
@@ -127,12 +128,6 @@
       <input type="text" id="tagFreshly" style="margin:5px 0 12px" />
       <button class="btn btn-primary" id="saveSetBtn" data-i="saveBtn">حفظ الإعدادات</button>
     </div>
-    <div class="card">
-      <h3 data-i="tipTitle">معلومة سريعة</h3>
-      <p class="hint" style="margin:0" data-i="tipText">
-        تطبيقات زي إنستجرام وتيك توك بتلغي النص تلقائياً أثناء المشاركة. عشان كده التطبيق بينسخلك الوصف في الحافظة أولاً قبل ما يفتح شاشة المشاركة — أول ما تفتح التطبيق اضغط لصق وانشر على طول.
-      </p>
-    </div>
   </section>
 </main>
 
@@ -155,12 +150,12 @@
 
 <script>
 const PLATFORMS = [
-  {id:'facebook', name:'Facebook', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>'},
-  {id:'instagram', name:'Instagram', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>'},
-  {id:'tiktok', name:'TikTok', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>'},
-  {id:'youtube', name:'YouTube Shorts', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15"/></svg>'},
-  {id:'whatsapp', name:'WhatsApp', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.1-5.1A8.5 8.5 0 1 1 21 11.5z"/></svg>'},
-  {id:'telegram', name:'Telegram', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>'}
+  {id:'facebook', name:'Facebook', pkg:'com.facebook.katana', fb:'com.facebook.lite', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>'},
+  {id:'instagram', name:'Instagram', pkg:'com.instagram.android', fb:'com.instagram.lite', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>'},
+  {id:'tiktok', name:'TikTok', pkg:'com.zhiliaoapp.musically', fb:'com.ss.android.ugc.trill', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>'},
+  {id:'youtube', name:'YouTube Shorts', pkg:'com.google.android.youtube', fb:'', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15"/></svg>'},
+  {id:'whatsapp', name:'WhatsApp', pkg:'com.whatsapp', fb:'com.whatsapp.w4b', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.1-5.1A8.5 8.5 0 1 1 21 11.5z"/></svg>'},
+  {id:'telegram', name:'Telegram', pkg:'org.telegram.messenger', fb:'org.telegram.plus', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>'}
 ];
 
 let lang = localStorage.getItem('cgp_lang') || 'ar';
@@ -168,6 +163,7 @@ let preset = 'citygo';
 let tone = 'hype';
 let selected = new Set(['facebook','instagram','tiktok','youtube']);
 let mediaFile = null;
+let cachedMediaKey = null;
 let tailored = {};
 let doneSet = new Set();
 
@@ -181,12 +177,12 @@ document.getElementById('tagFreshly').value = tags.freshly;
 document.getElementById('geminiKey').value = localStorage.getItem('cgp_gemini_key') || '';
 
 const dict = {
-  ar: {mediaTitle:'1. اختر الفيديو أو الصورة',pickBtn:'اختيار من المعرض',captionTitle:'2. اكتب فكرة الإعلان',general:'عام',toneHype:'حماسي ترويجي',tonePro:'احترافي',toneFriendly:'بسيط وودي',genBtn:'توليد الإعلان بالـ AI لكل منصة ✨',generating:'جاري كتابة الإعلان بالـ AI...',platTitle:'3. اختر المنصات',readyTitle:'4. جاهز للنشر',queueBtn:'ابدأ النشر بالتتابع',histTitle:'سجل البوستات المحفوظة',aiSetTitle:'مفتاح Gemini AI (للكتابة التلقائية)',aiKeyHint:'المفتاح بيتحفظ على موبايلك فقط في localStorage ومش بيترفع على أي سيرفر.',setTitle:'إعدادات العلامة والهاشتاجات',saveBtn:'حفظ الإعدادات',tipTitle:'معلومة سريعة',tipText:'تطبيقات زي إنستجرام وتيك توك بتلغي النص تلقائياً أثناء المشاركة. عشان كده التطبيق بينسخلك الوصف في الحافظة أولاً قبل ما يفتح شاشة المشاركة — أول ما تفتح التطبيق اضغط لصق وانشر على طول.',tabCreate:'إنشاء',tabHistory:'السجل',tabSettings:'الإعدادات',copyShare:'نسخ + مشاركة',copyOnly:'نسخ فقط',done:'تم',emptyHist:'مفيش بوستات محفوظة لسه.',reuse:'إعادة الاستخدام',copied:'تم نسخ الوصف للحافظة',needText:'اكتب فكرة الإعلان الأول',needPlat:'اختار منصة واحدة على الأقل',remove:'حذف',aiReady:'جاهز بـ Gemini AI',aiFallback:'وضع القوالب (أضف مفتاح Gemini في الإعدادات للكتابة الحرة بالـ AI)',aiDone:'تم توليد الإعلان بالـ AI بنجاح ✨',aiErr:'تعذر الاتصال بـ Gemini — تم تجهيز قوالب جاهزة مؤقتاً'},
-  en: {mediaTitle:'1. Choose Video or Image',pickBtn:'Pick from Gallery',captionTitle:'2. Write Ad Idea',general:'General',toneHype:'Promo / Hype',tonePro:'Professional',toneFriendly:'Friendly',genBtn:'Generate Ad with AI for All Platforms ✨',generating:'Writing ad with AI...',platTitle:'3. Select Platforms',readyTitle:'4. Ready to Publish',queueBtn:'Start Sequential Share',histTitle:'Saved Post History',aiSetTitle:'Gemini AI API Key',aiKeyHint:'Stored locally on your phone only. Never uploaded to any server.',setTitle:'Brand Presets & Hashtags',saveBtn:'Save Settings',tipTitle:'Quick Tip',tipText:'Apps like Instagram and TikTok strip shared text. This app copies the caption to your clipboard FIRST before opening the Share Sheet — just paste and publish!',tabCreate:'Create',tabHistory:'History',tabSettings:'Settings',copyShare:'Copy + Share',copyOnly:'Copy Only',done:'Done',emptyHist:'No saved posts yet.',reuse:'Reuse',copied:'Caption copied to clipboard',needText:'Write your ad idea first',needPlat:'Select at least one platform',remove:'Remove',aiReady:'Gemini AI Ready',aiFallback:'Template Mode (add Gemini key in Settings for full AI copywriting)',aiDone:'Ad generated with AI ✨',aiErr:'Could not reach Gemini — used smart templates instead'}
+  ar: {mediaTitle:'1. اختر الفيديو أو الصورة',pickBtn:'اختيار من المعرض',captionTitle:'2. اكتب فكرة الإعلان',general:'عام',toneHype:'حماسي ترويجي',tonePro:'احترافي',toneFriendly:'بسيط وودي',genBtn:'توليد الإعلان بالـ AI لكل منصة ✨',generating:'جاري كتابة الإعلان بالـ AI...',platTitle:'3. اختر المنصات',readyTitle:'4. جاهز للنشر المباشر',directNote:'هيفتحلك التطبيق مباشرة والفيديو محمّل جواه + النص منسوخ — اضغط لصق ثم نشر!',queueBtn:'ابدأ النشر بالتتابع',histTitle:'سجل البوستات المحفوظة',aiSetTitle:'مفتاح Gemini AI (للكتابة التلقائية)',aiKeyHint:'المفتاح بيتحفظ على موبايلك فقط في localStorage ومش بيترفع على أي سيرفر.',setTitle:'إعدادات العلامة والهاشتاجات',saveBtn:'حفظ الإعدادات',tabCreate:'إنشاء',tabHistory:'السجل',tabSettings:'الإعدادات',copyShare:'فتح ونشر مباشر',copyOnly:'نسخ فقط',done:'تم',emptyHist:'مفيش بوستات محفوظة لسه.',reuse:'إعادة الاستخدام',copied:'تم نسخ النص — جاري فتح التطبيق...',preparing:'جاري تجهيز الفيديو للتطبيق...',needText:'اكتب فكرة الإعلان الأول',needPlat:'اختار منصة واحدة على الأقل',remove:'حذف',aiReady:'جاهز بـ Gemini AI',aiFallback:'وضع القوالب (أضف مفتاح Gemini في الإعدادات للكتابة الحرة بالـ AI)',aiDone:'تم توليد الإعلان بالـ AI بنجاح ✨',aiErr:'تعذر الاتصال بـ Gemini — تم تجهيز قوالب جاهزة مؤقتاً'},
+  en: {mediaTitle:'1. Choose Video or Image',pickBtn:'Pick from Gallery',captionTitle:'2. Write Ad Idea',general:'General',toneHype:'Promo / Hype',tonePro:'Professional',toneFriendly:'Friendly',genBtn:'Generate Ad with AI for All Platforms ✨',generating:'Writing ad with AI...',platTitle:'3. Select Platforms',readyTitle:'4. Ready for Direct Publish',directNote:'Opens the target app directly with your video loaded & caption copied — just paste and publish!',queueBtn:'Start Sequential Publish',histTitle:'Saved Post History',aiSetTitle:'Gemini AI API Key',aiKeyHint:'Stored locally on your phone only. Never uploaded to any server.',setTitle:'Brand Presets & Hashtags',saveBtn:'Save Settings',tabCreate:'Create',tabHistory:'History',tabSettings:'Settings',copyShare:'Open & Publish',copyOnly:'Copy Only',done:'Done',emptyHist:'No saved posts yet.',reuse:'Reuse',copied:'Caption copied — opening app...',preparing:'Preparing video for app...',needText:'Write your ad idea first',needPlat:'Select at least one platform',remove:'Remove',aiReady:'Gemini AI Ready',aiFallback:'Template Mode (add Gemini key in Settings for full AI copywriting)',aiDone:'Ad generated with AI ✨',aiErr:'Could not reach Gemini — used smart templates instead'}
 };
 
 function t(k){ return dict[lang][k] || k; }
-function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.style.display='block'; clearTimeout(window._tt); window._tt=setTimeout(()=>el.style.display='none',2400); }
+function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.style.display='block'; clearTimeout(window._tt); window._tt=setTimeout(()=>el.style.display='none',2600); }
 
 function updateAiStatus(){
   const hasKey = !!(localStorage.getItem('cgp_gemini_key') || '').trim();
@@ -231,6 +227,7 @@ document.getElementById('mediaInput').onchange = e => {
   const f = e.target.files[0];
   if(!f) return;
   mediaFile = f;
+  cachedMediaKey = null;
   const url = URL.createObjectURL(f);
   const mb = (f.size/1024/1024).toFixed(1);
   const box = document.getElementById('previewBox');
@@ -238,7 +235,7 @@ document.getElementById('mediaInput').onchange = e => {
   box.innerHTML = (f.type.startsWith('video') ? `<video src="${url}" controls playsinline></video>` : `<img src="${url}" />`) +
     `<div class="meta"><span>${f.name} (${mb} MB)</span><button class="btn btn-sm btn-gold" onclick="clearMedia()">${t('remove')}</button></div>`;
 };
-function clearMedia(){ mediaFile=null; document.getElementById('mediaInput').value=''; document.getElementById('previewBox').classList.add('hide'); }
+function clearMedia(){ mediaFile=null; cachedMediaKey=null; document.getElementById('mediaInput').value=''; document.getElementById('previewBox').classList.add('hide'); }
 
 function buildFallback(text){
   const hash = preset==='citygo' ? tags.citygo : (preset==='freshly' ? tags.freshly : '#Hurghada #Egypt');
@@ -261,19 +258,13 @@ async function generateWithAI(idea){
     ? `Brand: CITY GO Hurghada (super-app, slogan: كل اللي تحتاجه لحد باب بيتك, WhatsApp: 01507979090, handle: @CityGoHurghada, default tags: ${tags.citygo}).`
     : (preset==='freshly' ? `Brand: FRESHLY Hurghada (fresh drinks & cafe, default tags: ${tags.freshly}).` : 'Brand: General / Personal page.');
   const toneDesc = tone==='hype' ? 'high-energy promotional' : (tone==='pro' ? 'clean professional' : 'warm friendly Egyptian-accessible');
-  const prompt = `You are a social media ad copywriter. Write ready-to-post ads in ${lang==='ar'?'natural Egyptian/modern Arabic':'crisp English'} with a ${toneDesc} tone based on this idea: "${idea}".\n${brandCtx}\nReturn ONLY valid JSON with these exact keys (no markdown fences): {"facebook":"...","instagram":"...","tiktok":"...","youtube":"...","whatsapp":"...","telegram":"..."}.\nRules:\n- facebook: engaging hook + benefits + clear CTA + 4-6 hashtags.\n- instagram: punchy hook + clean spacing + 8-12 relevant hashtags.\n- tiktok: short catchy hook + viral-style hashtags.\n- youtube: catchy title under 65 chars + #Shorts on first line, then concise description + hashtags.\n- whatsapp: concise direct ad + CTA.\n- telegram: crisp formatted announcement + CTA + hashtags.`;
-
+  const prompt = `You are a social media ad copywriter. Write ready-to-post ads in ${lang==='ar'?'natural Egyptian/modern Arabic':'crisp English'} with a ${toneDesc} tone based on this idea: "${idea}".\n${brandCtx}\nReturn ONLY valid JSON with these exact keys (no markdown fences): {"facebook":"...","instagram":"...","tiktok":"...","youtube":"...","whatsapp":"...","telegram":"..."}.`;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 14000);
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      signal: ctrl.signal,
-      body: JSON.stringify({
-        contents: [{parts:[{text: prompt}]}],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
-      })
+      method:'POST', headers:{'Content-Type':'application/json'}, signal:ctrl.signal,
+      body: JSON.stringify({ contents:[{parts:[{text:prompt}]}], generationConfig:{responseMimeType:'application/json', temperature:0.7} })
     });
     clearTimeout(timer);
     if(!res.ok) return null;
@@ -281,10 +272,7 @@ async function generateWithAI(idea){
     const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if(!raw) return null;
     return JSON.parse(raw.replace(/^```json|```$/g,'').trim());
-  } catch(e){
-    clearTimeout(timer);
-    return null;
-  }
+  } catch(e){ clearTimeout(timer); return null; }
 }
 
 document.getElementById('genBtn').onclick = async () => {
@@ -292,23 +280,12 @@ document.getElementById('genBtn').onclick = async () => {
   if(!txt) return toast(t('needText'));
   if(!selected.size) return toast(t('needPlat'));
   const btn = document.getElementById('genBtn');
-  btn.disabled = true;
-  btn.textContent = t('generating');
-
+  btn.disabled = true; btn.textContent = t('generating');
   const key = (localStorage.getItem('cgp_gemini_key') || '').trim();
-  let aiRes = null;
-  if(key) aiRes = await generateWithAI(txt);
-
-  if(aiRes){
-    tailored = aiRes;
-    toast(t('aiDone'));
-  } else {
-    tailored = buildFallback(txt);
-    if(key) toast(t('aiErr'));
-  }
-
-  btn.disabled = false;
-  btn.textContent = t('genBtn');
+  let aiRes = key ? await generateWithAI(txt) : null;
+  if(aiRes){ tailored = aiRes; toast(t('aiDone')); }
+  else { tailored = buildFallback(txt); if(key) toast(t('aiErr')); }
+  btn.disabled = false; btn.textContent = t('genBtn');
   doneSet = new Set();
   document.getElementById('queueCard').classList.remove('hide');
   renderTailored();
@@ -335,31 +312,57 @@ function renderTailored(){
 }
 
 async function copyRaw(str){
-  try {
-    if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Clipboard){
-      await Capacitor.Plugins.Clipboard.write({string: str});
-    } else {
-      await navigator.clipboard.writeText(str);
-    }
-  } catch(e){
-    const ta=document.createElement('textarea'); ta.value=str; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-  }
+  if(window.NativeShare){ window.NativeShare.copyText(str); return; }
+  try { await navigator.clipboard.writeText(str); }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=str; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
 }
 
 async function copyText(id){ await copyRaw(tailored[id]||''); toast(t('copied')); }
 
+function arrayBufToBase64(buf){
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+async function ensureNativeMediaCached(){
+  if(!mediaFile || !window.NativeShare) return false;
+  const key = `${mediaFile.name}_${mediaFile.size}_${mediaFile.lastModified}`;
+  if(cachedMediaKey === key) return true;
+  toast(t('preparing'));
+  const ok = window.NativeShare.startFile(mediaFile.name || 'media.mp4');
+  if(!ok) return false;
+  const CHUNK = 256 * 1024;
+  for(let offset=0; offset<mediaFile.size; offset+=CHUNK){
+    const slice = mediaFile.slice(offset, offset + CHUNK);
+    const buf = await slice.arrayBuffer();
+    if(!window.NativeShare.appendChunk(arrayBufToBase64(buf))) return false;
+  }
+  cachedMediaKey = key;
+  return true;
+}
+
 async function sharePlatform(id){
+  const p = PLATFORMS.find(x=>x.id===id);
   const text = tailored[id] || '';
-  await copyRaw(text);
-  toast(t('copied'));
   doneSet.add(id);
   renderTailored();
+
+  if(window.NativeShare){
+    let hasFile = false;
+    if(mediaFile){ hasFile = await ensureNativeMediaCached(); }
+    toast(t('copied'));
+    window.NativeShare.share(mediaFile ? (mediaFile.type || '*/*') : 'text/plain', text, p.pkg, p.fb || '', hasFile);
+    return;
+  }
+
+  await copyRaw(text);
+  toast(t('copied'));
   try {
     if(navigator.share){
       const payload = { text };
-      if(mediaFile && (!navigator.canShare || navigator.canShare({files:[mediaFile]}))){
-        payload.files = [mediaFile];
-      }
+      if(mediaFile && (!navigator.canShare || navigator.canShare({files:[mediaFile]}))) payload.files = [mediaFile];
       await navigator.share(payload);
     }
   } catch(e){}

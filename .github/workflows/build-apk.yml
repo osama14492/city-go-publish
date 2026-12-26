@@ -29,6 +29,8 @@ jobs:
       - name: Add and sync Android platform
         run: |
           npx cap add android
+          mkdir -p android/app/src/main/java/com/citygo/publish
+          cp MainActivity.java android/app/src/main/java/com/citygo/publish/MainActivity.java
           npx cap sync android
 
       - name: Build Debug APK
