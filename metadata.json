@@ -1,0 +1,6 @@
+{
+  "name": "City Go Publish",
+  "description": "Fast bilingual (Arabic/English) Android social media publishing companion with AI caption tailoring, media picker, clipboard-first copy, and guided native Android sharing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

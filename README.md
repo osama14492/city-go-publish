@@ -1,11 +1,16 @@
-<div align="center">
+# CITY GO PUBLISH
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Lightweight, Android-first bilingual (Arabic RTL default / English LTR) social publishing companion built in Kotlin + Jetpack Compose with CITY GO's official dark teal & gold palette (`#071A1F`, `#0B4F51`, `#14B8A6`, `#E5B84B`, `#F2FAF9`).
 
-  <h1>Built with AI Studio</h2>
+## Core Features
+- **Zero-Permission Media Picker & Preview**: Picks video or photo via Android `PickVisualMedia`, caches a shareable `FileProvider` copy, extracts video duration & frame thumbnail, and lets you change or remove media quickly.
+- **Master Post Composer & Brand Presets**: Includes `CITY GO الغردقة` (`@CityGoHurghada`, WhatsApp `01507979090`), `FRESHLY`, and `Personal / General` presets with auto-RTL/LTR direction.
+- **AI Caption Tailoring + Smart Templates**: Uses Gemini via Firebase AI Logic (`gemini-4-hydrogen` with automatic `gemini-3.5-flash-lite` failover) to tailor captions for Facebook, Instagram, TikTok, YouTube Shorts, WhatsApp, and Telegram, plus instant offline Smart Templates.
+- **Clipboard-First Native Android Share & Guided Queue**: Always copies the platform's tailored caption to `ClipboardManager` first (`"تم نسخ الوصف — اختر التطبيق الآن"`) before opening the Android Share Sheet with the attached media, and provides a step-by-step sequential publish queue (`Pending` / `Ready` / `Done ✓`).
+- **Local Drafts, History & Settings**: Persists drafts, published logs, brand presets, and AR/EN language preferences locally via Jetpack DataStore.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+## Build Android APK
+```bash
+./gradlew assembleDebug
+```
+The installable debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
